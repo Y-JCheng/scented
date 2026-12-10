@@ -7,27 +7,29 @@
 <meta name="claude:search" content="A phone-first perfume wardrobe app. Keep a personal fragrance collection with notes, concentration, longevity and sillage, see it on a fragrance wheel, and get a daily scent pick from weather, plans, outfit style and colour palette. Rule scoring plus an AI stylist that explains its pick and can ask a follow-up question. Like a scent diary or perfume closet.">
 <link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-180.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Scented"><meta name="theme-color" content="#a8405a">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@500;700&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Jost:wght@400;500;600&family=Noto+Serif+TC:wght@500;600;700&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
 /* VOICE: quiet, tactile, like a perfumer's atelier at dawn — few words, fine lines.
    IDEA: a perfumer's blotter tray: paper strips, a scent wheel, a daily card.
    PICTURE: the fragrance wheel itself, coloured by family, lighting up today's pick.
-   COLOUR+TYPE: porcelain white / night ink, smoky rose accent, family hues on the wheel; Noto Serif TC titles, Noto Sans TC body.
+   COLOUR+TYPE: liquid-glass panels over the painting, smoky rose accent; Cormorant Garamond + Noto Serif TC titles, Jost + Noto Sans TC body.
    LAYOUT: single phone column, sticky bottom tab bar, sheets slide up for adding. */
-:root{color-scheme:light dark;--bg:light-dark(#f7f5f2,#141317);--card:light-dark(#ffffff,#1e1c22);--ink:light-dark(#1d1b20,#efeae6);--mute:light-dark(#6d6870,#a49ea6);--line:light-dark(#e4dfda,#322f37);--rose:light-dark(#a8405a,#e0849b);--rose-bg:light-dark(#f6e6ea,#3a2129);--chip:light-dark(#efebe7,#28252c)}
+:root{color-scheme:light dark;--bg:light-dark(#f7f5f2,#141317);--card:light-dark(#ffffff,#1e1c22);--ink:light-dark(#1d1b20,#efeae6);--mute:light-dark(#4b4651,#a49ea6);--line:light-dark(#e4dfda,#322f37);--rose:light-dark(#a8405a,#e0849b);--rose-bg:light-dark(#f6e6ea,#3a2129);--chip:light-dark(#efebe7,#28252c)}
+:root{--glass:light-dark(rgb(255 255 255/.7),rgb(30 28 40/.55));--glass2:light-dark(rgb(255 255 255/.5),rgb(30 28 40/.38));--rim:light-dark(rgb(255 255 255/.8),rgb(255 255 255/.22));--chipg:light-dark(rgb(255 255 255/.4),rgb(255 255 255/.08))}
+.lg{background:linear-gradient(180deg,rgb(255 255 255/.28),rgb(255 255 255/0) 38%),linear-gradient(160deg,var(--glass),var(--glass2));-webkit-backdrop-filter:blur(24px) saturate(180%);backdrop-filter:blur(24px) saturate(180%);border:1px solid var(--rim);box-shadow:inset 0 1px 1px rgb(255 255 255/.75),inset 0 -1px 2px rgb(255 255 255/.12),0 12px 32px rgb(15 12 30/.2)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans TC",system-ui,sans-serif;overflow-x:clip;padding-bottom:calc(84px + env(safe-area-inset-bottom))}
-h1,h2,h3{font-family:"Noto Serif TC",serif;font-weight:700;line-height:1.15;margin:0;text-wrap:balance}
+body{margin:0;letter-spacing:.015em;font-feature-settings:"palt";background:var(--bg);color:var(--ink);font:16px/1.6 "Jost","Noto Sans TC",system-ui,sans-serif;overflow-x:clip;padding-bottom:calc(84px + env(safe-area-inset-bottom))}
+h1,h2,h3{font-family:"Cormorant Garamond","Noto Serif TC",serif;font-weight:600;letter-spacing:.01em;line-height:1.15;margin:0;text-wrap:balance}
 button,input,select,textarea{font:inherit;color:inherit}
 button{cursor:pointer}
 :focus-visible{outline:2px solid var(--rose);outline-offset:2px}
 .wrap{max-width:560px;margin:0 auto;padding:0 16px}
-.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;margin:14px 0}
+.card{border-radius:26px;padding:16px;margin:14px 0}
 .lbl{font-size:13px;color:var(--mute);margin:0 0 8px}
 .chips{display:flex;flex-wrap:wrap;gap:8px}
-.chip{min-height:44px;padding:0 14px;border-radius:22px;border:1px solid transparent;background:var(--chip);display:inline-flex;align-items:center;gap:6px;font-size:15px}
-.chip[aria-pressed=true]{background:var(--rose-bg);border-color:var(--rose);color:var(--rose);font-weight:500}
+.chip{min-height:44px;padding:0 14px;border-radius:22px;border:1px solid rgb(255 255 255/.5);background:var(--chipg);box-shadow:inset 0 1px 0 rgb(255 255 255/.55);display:inline-flex;align-items:center;gap:6px;font-size:15px}
+.chip[aria-pressed=true]{background:light-dark(rgb(168 64 90/.16),rgb(224 132 155/.2));border-color:var(--rose);color:var(--rose);font-weight:500}
 .btn{min-height:48px;border:0;border-radius:14px;padding:0 18px;background:var(--rose);color:#fff;font-weight:700;font-size:16px}
 .btn.ghost{background:var(--chip);color:var(--ink);font-weight:500}
 .btn:disabled{opacity:.5}
@@ -36,12 +38,13 @@ button{cursor:pointer}
 </style>
 </head>
 <body>
+<canvas id="skyCv" aria-hidden="true"></canvas><div id="scrim" aria-hidden="true"></div>
 
 <style>
 .top{padding-top:calc(18px + env(safe-area-inset-top));padding-bottom:4px}
 .top h1{font-size:32px}
-.top p{margin:4px 0 0;color:var(--mute);font-size:15px}
-.sync{font-size:13px;color:var(--mute)}
+.top{color:#fff;text-shadow:0 1px 10px rgb(0 0 0/.4)}.top p{margin:4px 0 0;opacity:.9;font-size:15px}#filterNote{color:#fff!important;text-shadow:0 1px 6px rgb(0 0 0/.5)}
+.sync{font-size:13px;opacity:.85}
 </style>
 <header class="wrap top">
   <div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px">
@@ -54,7 +57,7 @@ button{cursor:pointer}
 .wheel{position:relative;width:100%;max-width:380px;aspect-ratio:1;margin:4px auto 0}
 .wheel svg{width:100%;height:100%;display:block}
 .seg{cursor:pointer;transition:opacity .35s}
-.seg text{font:500 13px "Noto Sans TC",sans-serif;pointer-events:none}
+.seg text{font:500 13px "Jost","Noto Sans TC",sans-serif;pointer-events:none}
 .legend{display:flex;flex-wrap:wrap;gap:6px 12px;justify-content:center;font-size:13px;color:var(--mute);margin-top:6px}
 .legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:4px;vertical-align:-1px}
 </style>
@@ -62,28 +65,27 @@ button{cursor:pointer}
 <main class="wrap">
 <style>
 .hero{position:relative;height:clamp(460px,74vh,660px);color:#fff}
-.hero canvas{position:fixed;inset:0;width:100vw;height:100vh;height:100lvh;z-index:-2;animation:fadein 1.2s ease both}
+#skyCv{position:fixed;inset:0;width:100vw;height:100vh;height:100lvh;z-index:-2;animation:fadein 1.2s ease both}
 @keyframes fadein{from{opacity:0}}
-.hero::after{content:"";position:fixed;inset:0;z-index:-1;background:linear-gradient(180deg,rgb(0 0 0/.3) 0,rgb(0 0 0/0) 20%,rgb(0 0 0/0) 40%,rgb(0 0 0/.38) 72%,rgb(0 0 0/.45) 100%);pointer-events:none}
+#scrim{position:fixed;inset:0;z-index:-1;background:linear-gradient(180deg,rgb(0 0 0/.3) 0,rgb(0 0 0/0) 20%,rgb(0 0 0/0) 40%,rgb(0 0 0/.38) 72%,rgb(0 0 0/.45) 100%);pointer-events:none}
 .heroIn{position:relative;height:100%;display:flex;flex-direction:column;justify-content:space-between;padding:calc(14px + env(safe-area-inset-top)) 4px 52px;text-shadow:0 1px 12px rgb(0 0 0/.35)}
 .heroTop,.heroBottom{transform-origin:left bottom;will-change:opacity,transform}
 .mini{position:fixed;left:0;right:0;top:0;z-index:15;color:#fff;padding:calc(8px + env(safe-area-inset-top)) max(16px,calc(50% - 264px)) 10px;display:flex;align-items:center;gap:10px;background:rgb(20 18 30/.28);-webkit-backdrop-filter:blur(14px) saturate(1.2);backdrop-filter:blur(14px) saturate(1.2);border-bottom:1px solid rgb(255 255 255/.15);opacity:0;transform:translateY(-100%);transition:opacity .25s,transform .25s;text-shadow:0 1px 8px rgb(0 0 0/.3)}
 .mini.on{opacity:1;transform:none}
-.mini b{font:700 28px/1 "Noto Serif TC",serif}
+.mini b{font:700 28px/1 "Cormorant Garamond","Noto Serif TC",serif}
 .mini span{font-size:14px;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #goHint{color:#fff;text-shadow:0 1px 6px rgb(0 0 0/.5)}
-body.today .tabs{background:color-mix(in srgb,var(--card) 78%,transparent);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
-.brandmark{font:700 20px "Noto Serif TC",serif}
+
+.brandmark{font:700 20px "Cormorant Garamond","Noto Serif TC",serif}
 .glass{min-height:44px;padding:0 14px;border-radius:22px;border:1px solid rgb(255 255 255/.45);background:rgb(255 255 255/.18);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);color:#fff;font-size:15px;text-shadow:none}
-.bigT{font:700 clamp(88px,30vw,132px)/.95 "Noto Serif TC",serif;letter-spacing:-.03em}
-.heroDesc{font:700 24px "Noto Serif TC",serif;margin-top:6px}
+.bigT{font:700 clamp(88px,30vw,132px)/.95 "Cormorant Garamond","Noto Serif TC",serif;letter-spacing:-.03em}
+.heroDesc{font:700 24px "Cormorant Garamond","Noto Serif TC",serif;margin-top:6px}
 .heroSmall{font-size:15px;opacity:.95}
 .hero + .card{position:relative;z-index:2;margin-top:-28px}
 </style>
 <section id="v-today">
   <div class="mini" id="mini" aria-hidden="true"><b id="miniT">--°</b><span id="miniD"></span><button type="button" class="glass" id="miniPlace" tabindex="-1">地點 ▾</button></div>
   <div class="hero" id="hero">
-    <canvas id="skyCv" aria-hidden="true"></canvas>
     <div class="heroIn">
       <div class="heroTop" style="display:flex;justify-content:space-between;align-items:center;gap:8px">
         <span class="brandmark">Scented</span>
@@ -100,7 +102,7 @@ body.today .tabs{background:color-mix(in srgb,var(--card) 78%,transparent);-webk
     </div>
   </div>
 
-  <div class="card">
+  <div class="card lg">
     <p class="lbl">今天的行程</p><div class="chips" id="occ"></div>
     <p class="lbl" style="margin-top:16px">穿搭風格</p><div class="chips" id="sty"></div>
     <p class="lbl" style="margin-top:16px">穿搭色系</p><div class="chips" id="col"></div>
@@ -113,15 +115,15 @@ body.today .tabs{background:color-mix(in srgb,var(--card) 78%,transparent);-webk
 </section>
 
 <section id="v-shelf" hidden>
-  <div class="card" style="padding:12px 8px">
+  <div class="card lg" style="padding:12px 8px">
     <div class="wheel" id="wheelShelf"></div>
     <div class="legend" id="legend"></div>
   </div>
   <div style="display:flex;gap:8px;align-items:center">
-    <input id="q" type="search" placeholder="搜尋品牌、名稱、香材" aria-label="搜尋" style="flex:1;min-height:44px;border:1px solid var(--line);border-radius:12px;padding:0 12px;background:var(--card);font-size:16px">
+    <input id="q" type="search" placeholder="搜尋品牌、名稱、香材" aria-label="搜尋" class="lg" style="flex:1;min-height:44px;border-radius:16px;padding:0 14px;font-size:16px">
     <button class="btn" id="addBtn" style="flex:none">＋ 新增</button>
   </div>
-  <details class="card" style="padding:12px 16px"><summary style="min-height:32px;cursor:pointer">備份與 AI 設定</summary>
+  <details class="card lg" style="padding:12px 16px"><summary style="min-height:32px;cursor:pointer">備份與 AI 設定</summary>
     <p class="muted" style="font-size:14px">資料存在這支手機的瀏覽器裡。換手機或清除瀏覽資料前，請先匯出備份。</p>
     <div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="btn ghost" id="exp">匯出備份</button><label class="btn ghost" style="display:inline-flex;align-items:center">匯入備份<input type="file" id="imp" accept="application/json,.json" hidden></label></div>
     <label class="f" style="margin-top:16px"><span>Anthropic API key（選填，開啟 AI 推薦；只存在這支手機）</span><input id="apiKey" type="password" autocomplete="off" placeholder="sk-ant-..."></label>
@@ -137,47 +139,47 @@ body.today .tabs{background:color-mix(in srgb,var(--card) 78%,transparent);-webk
 .res .brand{font-size:14px;color:var(--mute)}
 .why{margin:10px 0 0;font-size:16px}
 .rank{display:grid;grid-template-columns:28px minmax(0,1fr) auto;gap:10px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
-.rank b{font:700 18px "Noto Serif TC",serif;color:var(--rose)}
+.rank b{font:700 18px "Cormorant Garamond","Noto Serif TC",serif;color:var(--rose)}
 .bar{height:6px;border-radius:3px;background:var(--chip);overflow:hidden;width:64px}.bar span{display:block;height:100%;background:var(--rose)}
 .dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;vertical-align:0}
 .ai{border-color:var(--rose)}
 .thinking{animation:pulse 1.4s ease-in-out infinite}@keyframes pulse{50%{opacity:.45}}
-.pf{display:grid;grid-template-columns:6px minmax(0,1fr) auto;gap:12px;align-items:stretch;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;margin:10px 0}
+.pf{display:grid;grid-template-columns:6px minmax(0,1fr) auto;gap:12px;align-items:stretch;border-radius:22px;padding:12px;margin:10px 0}
 .pf .sw{border-radius:3px}
 .pf h3{font-size:18px}
 .pf .meta{font-size:13px;color:var(--mute);margin-top:2px}
 .pf .notes{font-size:14px;margin-top:6px}
 .pf button{min-height:44px;min-width:44px;border:0;background:transparent;color:var(--mute);border-radius:10px}
-.empty{text-align:center;padding:32px 12px;color:var(--mute)}
+.empty{text-align:center;padding:32px 12px;color:var(--mute);border-radius:26px;margin:10px 0}
 </style>
 
 <style>
 .sheet{position:fixed;inset:0;z-index:20;display:flex;align-items:flex-end;justify-content:center;background:rgb(0 0 0 / .4)}
 .sheet[hidden]{display:none}
-.panel{background:var(--bg);width:100%;max-width:560px;max-height:92vh;overflow:auto;border-radius:22px 22px 0 0;padding:18px 16px calc(20px + env(safe-area-inset-bottom))}
+.panel{--glass:light-dark(rgb(255 255 255/.82),rgb(30 28 40/.82));--glass2:light-dark(rgb(255 255 255/.7),rgb(30 28 40/.7));width:100%;max-width:560px;max-height:92vh;overflow:auto;border-radius:22px 22px 0 0;padding:18px 16px calc(20px + env(safe-area-inset-bottom))}
 .f{display:block;margin:12px 0}
 .f span{display:block;font-size:13px;color:var(--mute);margin-bottom:6px}
-.f input,.f select,.f textarea{width:100%;min-height:44px;border:1px solid var(--line);border-radius:12px;padding:8px 12px;background:var(--card);font-size:16px}
+.f input,.f select,.f textarea{width:100%;min-height:44px;border:1px solid var(--rim);border-radius:14px;padding:8px 12px;background:var(--chipg);font-size:16px}
 .row2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
-.dots{display:flex;gap:6px}.dots button{width:44px;height:44px;border-radius:12px;border:1px solid var(--line);background:var(--card)}
+.dots{display:flex;gap:6px}.dots button{width:44px;height:44px;border-radius:14px;border:1px solid var(--rim);background:var(--chipg)}
 .dots button[aria-pressed=true]{background:var(--rose);color:#fff;border-color:var(--rose)}
-.tabs{position:fixed;left:0;right:0;bottom:0;z-index:10;background:var(--card);border-top:1px solid var(--line);display:flex;justify-content:center;padding-bottom:env(safe-area-inset-bottom)}
+.tabs{position:fixed;left:0;right:0;bottom:0;z-index:10;border-width:1px 0 0;border-radius:0;display:flex;justify-content:center;padding-bottom:env(safe-area-inset-bottom)}
 .tabs button{flex:1;max-width:280px;min-height:60px;border:0;background:transparent;font-size:15px;color:var(--mute)}
 .tabs button[aria-selected=true]{color:var(--rose);font-weight:700}
 .toast{position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;font-size:14px;z-index:30}
 </style>
 
 <div class="sheet" id="citySheet" hidden>
-  <div class="panel">
+  <div class="panel lg">
     <div style="display:flex;justify-content:space-between;align-items:center"><h2 style="font-size:24px">選擇地點</h2><button type="button" class="btn ghost" id="cityClose">關閉</button></div>
     <button type="button" class="chip" id="useHere" style="width:100%;justify-content:flex-start;margin:14px 0 10px">使用目前位置</button>
-    <input id="citySearch" type="search" placeholder="搜尋城市，例如 台中、東京、Paris" aria-label="搜尋城市" autocomplete="off" style="width:100%;min-height:44px;border:1px solid var(--line);border-radius:12px;padding:0 12px;background:var(--card);font-size:16px">
+    <input id="citySearch" type="search" placeholder="搜尋城市，例如 台中、東京、Paris" aria-label="搜尋城市" autocomplete="off" style="width:100%;min-height:44px;border:1px solid var(--rim);border-radius:14px;padding:0 12px;background:var(--chipg);font-size:16px">
     <div id="cityResults"></div>
     <p class="lbl" id="recentLbl" style="margin-top:16px">最近去過</p><div class="chips" id="recent"></div>
   </div>
 </div>
 <div class="sheet" id="sheet" hidden>
-  <form class="panel" id="form">
+  <form class="panel lg" id="form">
     <div style="display:flex;justify-content:space-between;align-items:center">
       <h2 id="formTtl" style="font-size:24px">新增香水</h2>
       <button type="button" class="btn ghost" id="cancel">取消</button>
@@ -203,7 +205,7 @@ body.today .tabs{background:color-mix(in srgb,var(--card) 78%,transparent);-webk
   </form>
 </div>
 
-<nav class="tabs" role="tablist">
+<nav class="tabs lg" role="tablist">
   <button role="tab" id="t-today" aria-selected="true">今日推薦</button>
   <button role="tab" id="t-shelf" aria-selected="false">我的香水櫃</button>
 </nav>
@@ -258,22 +260,27 @@ const store={mode:'local',col:null,
 function arc(cx,cy,r0,r1,a0,a1){const p=(r,a)=>[cx+r*Math.sin(a),cy-r*Math.cos(a)].map(n=>n.toFixed(2)).join(' ');const big=a1-a0>Math.PI?1:0;
  return `M${p(r1,a0)}A${r1} ${r1} 0 ${big} 1 ${p(r1,a1)}L${p(r0,a1)}A${r0} ${r0} 0 ${big} 0 ${p(r0,a0)}Z`}
 function wheel(el,{counts=null,lit=null,ranks={},sel=null,center=['',''],onPick}){
- const C=170,R1=160,R0=78,n=FAM.length,step=2*Math.PI/n;
+ const C=170,R1=160,R0=78,n=FAM.length,step=2*Math.PI/n,P=(el.id||"w")+"_";
  const segs=FAM.map(f=>{const a0=f.i*step+.012,a1=(f.i+1)*step-.012,am=(a0+a1)/2;
   const dim=(lit&&!lit.has(f.i))||(sel!==null&&sel!==f.i);const lr=118;
   const tx=C+lr*Math.sin(am),ty=C-lr*Math.cos(am);const cnt=counts?counts[f.i]:0;
   const br=147,bx=C+br*Math.sin(am),by=C-br*Math.cos(am);
   const dark=['#7a5a42','#5f6d47','#995b36','#bd7a2e','#c45a7a','#6b8f8a','#8d7b68','#58a3c6','#6aa857','#e8705f'].includes(f.c);
   return `<g class="seg" data-i="${f.i}" style="opacity:${dim?.22:1}" role="button" tabindex="0" aria-label="${f.zh}${counts?' '+cnt+' 支':''}">
-   <path d="${arc(C,C,R0,R1,a0,a1)}" fill="${f.c}"/>
+   <path d="${arc(C,C,R0,R1,a0,a1)}" fill="${f.c}" fill-opacity=".62" filter="url(#${P}s)"/>
+   <path d="${arc(C,C,R0,R1,a0,a1)}" fill="url(#${P}g)"/>
+   <path d="${arc(C,C,R0+1,R1-1,a0+.004,a1-.004)}" fill="none" stroke="url(#${P}e)" stroke-width="1.3"/>
    <text x="${tx.toFixed(1)}" y="${ty.toFixed(1)}" text-anchor="middle" dominant-baseline="central" fill="${dark?'#fff':'#2a1f14'}">${f.s}</text>
    ${ranks[f.i]?`<circle cx="${bx.toFixed(1)}" cy="${by.toFixed(1)}" r="11" fill="var(--card)" stroke="var(--rose)" stroke-width="2"/><text x="${bx.toFixed(1)}" y="${by.toFixed(1)}" text-anchor="middle" dominant-baseline="central" fill="var(--rose)" style="font-weight:700">${ranks[f.i]}</text>`
     :(counts&&cnt?`<text x="${bx.toFixed(1)}" y="${by.toFixed(1)}" text-anchor="middle" dominant-baseline="central" fill="${dark?'#fff':'#2a1f14'}" style="font-weight:700">${cnt}</text>`:'')}
   </g>`}).join('');
- el.innerHTML=`<svg viewBox="0 0 340 340" aria-label="香調輪">${segs}
-  <circle cx="${C}" cy="${C}" r="${R0-6}" fill="var(--card)" stroke="var(--line)"/>
-  <text x="${C}" y="${C-10}" text-anchor="middle" style="font:700 20px 'Noto Serif TC',serif" fill="var(--ink)">${esc(center[0])}</text>
-  <text x="${C}" y="${C+16}" text-anchor="middle" style="font:13px 'Noto Sans TC',sans-serif" fill="var(--mute)">${esc(center[1])}</text></svg>`;
+ el.innerHTML=`<svg viewBox="0 0 340 340" aria-label="香調輪"><defs>
+  <radialGradient id="${P}g" cx="28%" cy="18%" r="95%"><stop offset="0" stop-color="#fff" stop-opacity=".6"/><stop offset=".45" stop-color="#fff" stop-opacity=".14"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>
+  <linearGradient id="${P}e" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".95"/><stop offset="1" stop-color="#fff" stop-opacity=".25"/></linearGradient>
+  <filter id="${P}s" x="-30%" y="-30%" width="160%" height="160%"><feDropShadow dx="0" dy="3" stdDeviation="3.5" flood-color="#140c28" flood-opacity=".28"/></filter></defs>${segs}
+  <circle cx="${C}" cy="${C}" r="${R0-6}" fill="var(--glass)" stroke="url(#${P}e)" stroke-width="1.3" filter="url(#${P}s)"/><circle cx="${C}" cy="${C}" r="${R0-6}" fill="url(#${P}g)"/>
+  <text x="${C}" y="${C-10}" text-anchor="middle" style="font:700 20px 'Cormorant Garamond','Noto Serif TC',serif" fill="var(--ink)">${esc(center[0])}</text>
+  <text x="${C}" y="${C+16}" text-anchor="middle" style="font:13px 'Jost','Noto Sans TC',sans-serif" fill="var(--mute)">${esc(center[1])}</text></svg>`;
  if(onPick)el.querySelectorAll('.seg').forEach(g=>{const f=()=>onPick(+g.dataset.i);g.addEventListener('click',f);g.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();f()}})});
 }
 
@@ -308,7 +315,7 @@ function renderResult(ai,state){const top=lastRank.slice(0,5);if(!top.length){$(
  const pickId=ai?.pick&&perfumes.some(p=>p.id===ai.pick)?ai.pick:top[0].p.id;const pick=perfumes.find(p=>p.id===pickId);const pf=FAM[pick.fam]??FAM[7];
  const ranks={};top.forEach((r,i)=>{ranks[r.p.fam]??=i+1});
  const ctx=`${st.city||''} ${st.temp}°C ${SKY.find(x=>x[0]===st.sky)[1]} · ${OCC.find(x=>x[0]===st.occ)[1]} · ${STY.find(x=>x[0]===st.sty)[1]} · ${COL.find(x=>x[0]===st.col)[1]}`;
- $('#result').innerHTML=`<div class="card res ${ai?'ai':''}">
+ $('#result').innerHTML=`<div class="card lg res ${ai?'ai':''}">
   <p class="lbl">${ai?'Claude 的選擇':'規則評分第一名'} · ${esc(ctx)}</p>
   <div class="brand"><i class="dot" style="background:${pf.c}"></i>${esc(pick.brand)} · ${pf.zh} · ${esc(pick.conc||'')}</div>
   <h2>${esc(pick.name)}</h2>
@@ -321,7 +328,7 @@ function renderResult(ai,state){const top=lastRank.slice(0,5);if(!top.length){$(
   </div>
   <div style="display:flex;gap:8px;margin-top:14px"><button class="btn" id="wear" data-id="${esc(pick.id)}" style="flex:1">今天就噴這支</button>${ai?'<button class="btn ghost" id="again">換一支</button>':''}</div>
  </div>
- <div class="card"><p class="lbl">香調輪上的今日落點</p><div class="wheel" id="wheelToday"></div>
+ <div class="card lg"><p class="lbl">香調輪上的今日落點</p><div class="wheel" id="wheelToday"></div>
   <div style="margin-top:8px">${top.map((r,i)=>`<div class="rank"><b>${i+1}</b><div><div style="font-weight:500">${esc(r.p.name)}</div><div class="muted" style="font-size:13px"><i class="dot" style="background:${(FAM[r.p.fam]??FAM[7]).c}"></i>${esc(r.p.brand)} · ${esc(r.why.slice(0,2).join('、')||(FAM[r.p.fam]??FAM[7]).zh)}</div></div><div class="bar" aria-label="分數"><span style="width:${pct(r.s)}%"></span></div></div>`).join('')}</div></div>`;
  wheel($('#wheelToday'),{lit:new Set(top.map(r=>r.p.fam)),ranks,center:[pick.name.length>6?pf.zh:pick.name,pf.zh===pick.name?'':'今日首選']});
  $('#wear').onclick=async e=>{const p=perfumes.find(x=>x.id===e.target.dataset.id);if(!p)return;await store.save({...p,worn:today()});toast('已記錄：今天噴 '+p.name)};
@@ -360,12 +367,12 @@ function renderShelf(){const counts=Array(14).fill(0);perfumes.forEach(p=>counts
  const q=$('#q').value.trim().toLowerCase();
  const rows=perfumes.filter(p=>(sel===null||p.fam===sel)&&(!q||[p.brand,p.name,p.top,p.mid,p.base].join(' ').toLowerCase().includes(q))).sort((a,b)=>(a.fam-b.fam)||String(a.brand).localeCompare(b.brand));
  $('#filterNote').textContent=sel!==null||q?`顯示 ${rows.length} 支${f?' · '+f.zh:''}`:'';
- $('#list').innerHTML=!perfumes.length?`<div class="empty"><p style="font:700 20px 'Noto Serif TC',serif;color:var(--ink);margin:0 0 6px">香水櫃還是空的</p><p style="margin:0 0 16px">把你的香水一支支加進來，推薦才會準。</p><button class="btn" id="add2">新增第一支</button></div>`
-  :rows.length?rows.map(p=>{const fm=FAM[p.fam]??FAM[7];return `<div class="pf"><div class="sw" style="background:${fm.c}"></div><div>
+ $('#list').innerHTML=!perfumes.length?`<div class="empty lg"><p style="font:700 20px 'Cormorant Garamond','Noto Serif TC',serif;color:var(--ink);margin:0 0 6px">香水櫃還是空的</p><p style="margin:0 0 16px">把你的香水一支支加進來，推薦才會準。</p><button class="btn" id="add2">新增第一支</button></div>`
+  :rows.length?rows.map(p=>{const fm=FAM[p.fam]??FAM[7];return `<div class="pf lg"><div class="sw" style="background:${fm.c}"></div><div>
    <div class="meta">${esc(p.brand)} · ${fm.zh} · ${esc(p.conc||'')}</div><h3>${esc(p.name)}</h3>
    ${p.top||p.mid||p.base?`<div class="notes">${[['前',p.top],['中',p.mid],['後',p.base]].filter(x=>x[1]).map(x=>`<span class="muted">${x[0]}</span> ${esc(x[1])}`).join('　')}</div>`:''}
    <div class="meta">留香 ${'●'.repeat(+p.lon||3)}${'○'.repeat(5-(+p.lon||3))}　擴散 ${'●'.repeat(+p.sil||3)}${'○'.repeat(5-(+p.sil||3))}${p.worn?'　上次噴 '+esc(p.worn.slice(5)):''}</div>
-   </div><button type="button" data-edit="${esc(p.id)}" aria-label="編輯 ${esc(p.name)}">編輯</button></div>`}).join(''):'<div class="empty">沒有符合的香水</div>';
+   </div><button type="button" data-edit="${esc(p.id)}" aria-label="編輯 ${esc(p.name)}">編輯</button></div>`}).join(''):'<div class="empty lg">沒有符合的香水</div>';
  if($('#add2'))$('#add2').onclick=()=>openForm();
 }
 $('#list').addEventListener('click',e=>{const b=e.target.closest('[data-edit]');if(b)openForm(perfumes.find(p=>p.id===b.dataset.edit))});
