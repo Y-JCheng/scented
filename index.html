@@ -62,14 +62,15 @@ button{cursor:pointer}
 <main class="wrap">
 <section id="v-today">
   <div class="card" id="wxCard">
-    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px"><p class="lbl" id="wxLbl" style="margin:0">今天的天氣</p><button type="button" class="chip" id="locBtn">用目前位置</button></div>
-    <div style="display:flex;gap:8px;align-items:center;margin-bottom:12px">
-      <input id="city" aria-label="城市" placeholder="城市" style="flex:1;min-height:44px;border:1px solid var(--line);border-radius:12px;padding:0 12px;background:transparent;font-size:16px">
-      <output id="tempOut" style="font:700 30px 'Noto Serif TC',serif;white-space:nowrap;min-width:3.2em;text-align:right">22°C</output>
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
+      <button type="button" class="chip" id="placeBtn" aria-label="切換地點"><span id="placeName">目前位置</span><span aria-hidden="true">▾</span></button>
+      <span class="muted" id="wxTime" style="font-size:13px"></span>
     </div>
-    <input id="temp" type="range" min="0" max="38" value="22" aria-label="氣溫" style="width:100%;accent-color:var(--rose);height:32px">
-    <div class="chips" id="sky" style="margin:10px 0"></div>
-    <div class="chips" id="hum"></div>
+    <div style="display:flex;align-items:center;gap:16px;margin-top:12px">
+      <div id="wxTemp" style="font:700 clamp(44px,13vw,56px)/1 'Noto Serif TC',serif;white-space:nowrap">--°</div>
+      <div><div id="wxDesc" style="font-size:18px;font-weight:500">讀取天氣中…</div><div id="wxMeta" class="muted" style="font-size:14px"></div></div>
+    </div>
+    <p id="wxNote" class="muted" style="font-size:13px;margin:10px 0 0"></p>
   </div>
 
   <div class="card">
@@ -139,6 +140,15 @@ button{cursor:pointer}
 .toast{position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;font-size:14px;z-index:30}
 </style>
 
+<div class="sheet" id="citySheet" hidden>
+  <div class="panel">
+    <div style="display:flex;justify-content:space-between;align-items:center"><h2 style="font-size:24px">選擇地點</h2><button type="button" class="btn ghost" id="cityClose">關閉</button></div>
+    <button type="button" class="chip" id="useHere" style="width:100%;justify-content:flex-start;margin:14px 0 10px">使用目前位置</button>
+    <input id="citySearch" type="search" placeholder="搜尋城市，例如 台中、東京、Paris" aria-label="搜尋城市" autocomplete="off" style="width:100%;min-height:44px;border:1px solid var(--line);border-radius:12px;padding:0 12px;background:var(--card);font-size:16px">
+    <div id="cityResults"></div>
+    <p class="lbl" id="recentLbl" style="margin-top:16px">最近去過</p><div class="chips" id="recent"></div>
+  </div>
+</div>
 <div class="sheet" id="sheet" hidden>
   <form class="panel" id="form">
     <div style="display:flex;justify-content:space-between;align-items:center">
@@ -262,7 +272,7 @@ function score(p){const f=FAM[p.fam]??FAM[7];const T=st.temp;const why=[];let s=
  return {p,s,why}}
 
 /* ---------- today ---------- */
-function rec(){if(!perfumes.length){toast('先到「我的香水櫃」新增香水');switchTab('shelf');return}
+function rec(){if(!wxOk)toast('還沒拿到天氣，先用上次的資料');if(!perfumes.length){toast('先到「我的香水櫃」新增香水');switchTab('shelf');return}
  lastRank=perfumes.map(score).sort((a,b)=>b.s-a.s);aiHistory=[];renderResult(null);askAI()}
 function renderResult(ai,state){const top=lastRank.slice(0,5);if(!top.length){$('#result').innerHTML='';return}
  const max=top[0].s,min=Math.min(...lastRank.map(r=>r.s));const pct=s=>Math.round(15+85*(s-min)/((max-min)||1));
@@ -299,7 +309,7 @@ async function callKey(input){const messages=typeof input==='string'?[{role:'use
 async function askAI(cont){if(busy)return;if(!sampleFn&&!apiKey()){renderResult(null,'off');return}
  busy=true;renderResult(cont?lastAI:null,'thinking');$('#go').disabled=true;
  const cands=lastRank.slice(0,6).map(r=>({id:r.p.id,brand:r.p.brand,name:r.p.name,family:(FAM[r.p.fam]??FAM[7]).zh,top:r.p.top,mid:r.p.mid,base:r.p.base,conc:r.p.conc,longevity:r.p.lon,sillage:r.p.sil,lastWorn:r.p.worn||null,ruleScore:+r.s.toFixed(2),ruleReasons:r.why}));
- const ctx={date:today(),city:st.city,tempC:st.temp,sky:SKY.find(x=>x[0]===st.sky)[1],humidity:HUM.find(x=>x[0]===st.hum)[1],plan:OCC.find(x=>x[0]===st.occ)[1],style:STY.find(x=>x[0]===st.sty)[1],palette:COL.find(x=>x[0]===st.col)[1]};
+ const ctx={date:today(),city:st.city,tempC:st.temp,weather:st.wxDesc||'',sky:SKY.find(x=>x[0]===st.sky)[1],humidity:HUM.find(x=>x[0]===st.hum)[1],plan:OCC.find(x=>x[0]===st.occ)[1],style:STY.find(x=>x[0]===st.sty)[1],palette:COL.find(x=>x[0]===st.col)[1]};
  const sys=`你是一位懂香水也懂穿搭的造型師。根據今天的情境，從候選香水中選一支最適合的（只能選候選裡的 id）。候選已依規則評分排序，可參考但不必照排。
 情境：${JSON.stringify(ctx)}
 候選：${JSON.stringify(cands)}
@@ -354,33 +364,52 @@ $('#del').onclick=async()=>{if(!editing)return;const b=$('#del');if(b.dataset.ar
 function switchTab(t){['today','shelf'].forEach(x=>{$('#v-'+x).hidden=x!==t;$('#t-'+x).setAttribute('aria-selected',x===t)});
  $('#ttl').textContent=t==='today'?'今日香氛':'我的香水櫃';renderSub();window.scrollTo(0,0)}
 $('#t-today').onclick=()=>switchTab('today');$('#t-shelf').onclick=()=>switchTab('shelf');
-function renderSub(){const d=new Date();$('#sub').textContent=$('#v-today').hidden?`${perfumes.length} 支收藏 · 點香調輪篩選`:`${d.getMonth()+1} 月 ${d.getDate()} 日 · 選好今天的樣子，我來配香`}
+function renderSub(){const d=new Date();$('#sub').textContent=$('#v-today').hidden?`${perfumes.length} 支收藏 · 點香調輪篩選`:`${d.getMonth()+1} 月 ${d.getDate()} 日 · 選好行程和穿搭，我來配香`}
 function renderAll(){renderShelf();renderSub();$('#goHint').textContent=perfumes.length?`將從 ${perfumes.length} 支香水中挑選`:'香水櫃還是空的，先去新增幾支吧';if(lastRank.length){const keep=lastAI;lastRank=perfumes.map(score).sort((a,b)=>b.s-a.s);if($('#result').innerHTML&&!busy)renderResult(keep)}}
 
-$('#city').value=st.city;$('#temp').value=st.temp;$('#tempOut').textContent=st.temp+'°C';
-$('#city').addEventListener('input',e=>{st.city=e.target.value;saveCtx()});
-$('#temp').addEventListener('input',e=>{st.temp=+e.target.value;$('#tempOut').textContent=st.temp+'°C';saveCtx()});
-chips($('#sky'),SKY,'sky');chips($('#hum'),HUM,'hum');chips($('#occ'),OCC,'occ');chips($('#sty'),STY,'sty');chips($('#col'),COL,'col',true);
+chips($('#occ'),OCC,'occ');chips($('#sty'),STY,'sty');chips($('#col'),COL,'col',true);
 $('#go').onclick=rec;
-/* ---------- live weather (works when hosted on your own site) ---------- */
-const WMO=c=>c>=95?'rain':c>=51?'rain':c>=45?'cloud':c>=2?'cloud':'sun';
-function setChip(el,key,v){st[key]=v;el.querySelectorAll('.chip').forEach(c=>c.setAttribute('aria-pressed',c.dataset.v===v))}
-async function loadWeather(manual){if(!navigator.geolocation){if(manual)toast('這個瀏覽器無法定位');return}
- $('#wxLbl').textContent='定位中…';
+/* ---------- live weather ---------- */
+const WDESC=c=>c>=95?'雷雨':c>=80?'陣雨':c>=71?'下雪':c>=61?'下雨':c>=51?'毛毛雨':c>=45?'起霧':c===3?'陰天':c===2?'多雲':c===1?'大致晴朗':'晴朗';
+let wxOk=false;
+const places=()=>ls.get('scent.places',[]);
+function showPlace(){$('#placeName').textContent=st.place?st.place.name:(st.hereName?`目前位置 · ${st.hereName}`:'目前位置')}
+async function fetchWeather(la,lo){
+ const w=await (await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${la}&longitude=${lo}&current=temperature_2m,apparent_temperature,relative_humidity_2m,weather_code,wind_speed_10m&daily=temperature_2m_max,temperature_2m_min,precipitation_probability_max&timezone=auto&forecast_days=1`)).json();
+ const c=w.current,d=w.daily;const t=Math.round(c.apparent_temperature??c.temperature_2m);const rainP=d.precipitation_probability_max?.[0]??0;
+ st.temp=t;st.sky=(c.weather_code>=51||rainP>=60)?'rain':c.wind_speed_10m>=30?'wind':c.weather_code>=2?'cloud':'sun';
+ st.hum=c.relative_humidity_2m>=78?'wet':c.relative_humidity_2m<=50?'dry':'norm';
+ st.wxDesc=`${WDESC(c.weather_code)}，氣溫 ${Math.round(c.temperature_2m)}°C，體感 ${t}°C，濕度 ${c.relative_humidity_2m}%，降雨機率 ${rainP}%，風速 ${Math.round(c.wind_speed_10m)} km/h`;
+ $('#wxTemp').textContent=Math.round(c.temperature_2m)+'°';
+ $('#wxDesc').textContent=`${WDESC(c.weather_code)} · 體感 ${t}°`;
+ $('#wxMeta').textContent=`${Math.round(d.temperature_2m_min[0])}–${Math.round(d.temperature_2m_max[0])}° · 濕度 ${c.relative_humidity_2m}% · 降雨 ${rainP}%`;
+ $('#wxTime').textContent=new Date().toLocaleTimeString('zh-TW',{hour:'2-digit',minute:'2-digit'})+' 更新';
+ $('#wxNote').textContent=st.hum==='wet'?'潮濕悶熱，會優先推薦清爽、擴散低的香水。':st.sky==='rain'?'可能下雨，木質與苔蘚調在雨天表現很好。':'';
+ wxOk=true;saveCtx();if(lastRank.length)renderAll()}
+function wxFail(msg){wxOk=false;$('#wxDesc').textContent=msg;$('#wxMeta').textContent='';$('#wxTemp').textContent='--°';$('#wxNote').textContent='點上方地點，改用城市搜尋。'}
+function loadWeather(){showPlace();$('#wxDesc').textContent='讀取天氣中…';
+ if(st.place){fetchWeather(st.place.lat,st.place.lon).catch(()=>wxFail('天氣讀取失敗'));return}
+ if(!navigator.geolocation){wxFail('這個瀏覽器無法定位');return}
  navigator.geolocation.getCurrentPosition(async pos=>{const {latitude:la,longitude:lo}=pos.coords;
-  try{const w=await (await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${la}&longitude=${lo}&current=temperature_2m,apparent_temperature,relative_humidity_2m,weather_code,wind_speed_10m&daily=temperature_2m_max,temperature_2m_min&timezone=auto&forecast_days=1`)).json();
-   const c=w.current;const t=Math.round(Math.max(0,Math.min(38,c.apparent_temperature??c.temperature_2m)));
-   st.temp=t;$('#temp').value=t;$('#tempOut').textContent=t+'°C';
-   setChip($('#sky'),'sky',c.wind_speed_10m>=30&&WMO(c.weather_code)!=='rain'?'wind':WMO(c.weather_code));
-   setChip($('#hum'),'hum',c.relative_humidity_2m>=78?'wet':c.relative_humidity_2m<=50?'dry':'norm');
-   const hi=Math.round(w.daily.temperature_2m_max[0]),lo2=Math.round(w.daily.temperature_2m_min[0]);
-   $('#wxLbl').textContent=`即時天氣 · 體感 ${t}° · 今日 ${lo2}–${hi}° · 濕度 ${c.relative_humidity_2m}%`;
-   try{const g=await (await fetch(`https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=${la}&longitude=${lo}&localityLanguage=zh-Hant`)).json();const name=g.locality||g.city||g.principalSubdivision;if(name){st.city=name;$('#city').value=name}}catch{}
-   saveCtx();
-  }catch{$('#wxLbl').textContent='天氣讀取失敗，請手動選擇'}
- },()=>{$('#wxLbl').textContent=manual?'沒有定位權限，請手動選擇':'今天的天氣'},{timeout:10000,maximumAge:6e5})}
-$('#locBtn').onclick=()=>loadWeather(true);
-loadWeather(false);
+  try{await fetchWeather(la,lo)}catch{wxFail('天氣讀取失敗');return}
+  try{const g=await (await fetch(`https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=${la}&longitude=${lo}&localityLanguage=zh-Hant`)).json();const name=g.city||g.locality||g.principalSubdivision;if(name){st.hereName=name;st.city=name;saveCtx();showPlace()}}catch{}
+ },()=>wxFail('沒有定位權限'),{timeout:10000,maximumAge:6e5})}
+/* city picker */
+function openCity(){$('#citySheet').hidden=false;$('#citySearch').value='';$('#cityResults').innerHTML='';renderRecent();setTimeout(()=>$('#citySearch').focus(),50)}
+const closeCity=()=>{$('#citySheet').hidden=true};
+function renderRecent(){const p=places();$('#recentLbl').hidden=!p.length;$('#recent').innerHTML=p.map((x,i)=>`<button type="button" class="chip" data-i="${i}">${esc(x.name)}</button>`).join('')}
+function pickPlace(p){st.place=p;st.city=p?p.name:(st.hereName||'');if(p){const list=[p,...places().filter(x=>x.name!==p.name||x.admin!==p.admin)].slice(0,6);ls.set('scent.places',list)}saveCtx();closeCity();loadWeather()}
+let found=[],qT;
+$('#citySearch').addEventListener('input',e=>{clearTimeout(qT);const q=e.target.value.trim();if(!q){$('#cityResults').innerHTML='';return}
+ qT=setTimeout(async()=>{try{const r=await (await fetch(`https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(q)}&count=6&language=zh&format=json`)).json();
+  found=(r.results||[]).map(x=>({name:String(x.name),admin:[x.admin1,x.country].filter(Boolean).join('，'),lat:+x.latitude,lon:+x.longitude}));
+  $('#cityResults').innerHTML=found.length?found.map((x,i)=>`<button type="button" class="rank" data-i="${i}" style="width:100%;background:none;border-left:0;border-right:0;border-bottom:0;text-align:left;grid-template-columns:minmax(0,1fr);min-height:52px"><div><div style="font-weight:500">${esc(x.name)}</div><div class="muted" style="font-size:13px">${esc(x.admin)}</div></div></button>`).join(''):'<p class="muted">找不到這個地點</p>'}catch{$('#cityResults').innerHTML='<p class="muted">搜尋失敗，請稍後再試</p>'}},350)});
+$('#cityResults').onclick=e=>{const b=e.target.closest('[data-i]');if(b)pickPlace(found[+b.dataset.i])};
+$('#recent').onclick=e=>{const b=e.target.closest('[data-i]');if(b)pickPlace(places()[+b.dataset.i])};
+$('#useHere').onclick=()=>pickPlace(null);
+$('#placeBtn').onclick=openCity;$('#cityClose').onclick=closeCity;
+$('#citySheet').addEventListener('click',e=>{if(e.target.id==='citySheet')closeCity()});
+loadWeather();
 /* ---------- backup & key ---------- */
 $('#apiKey').value=apiKey();
 $('#apiKey').addEventListener('change',e=>{ls.set('scent.key',e.target.value.trim());toast(e.target.value.trim()?'已儲存 API key':'已移除 API key')});
