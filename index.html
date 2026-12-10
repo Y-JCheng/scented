@@ -60,17 +60,36 @@ button{cursor:pointer}
 </style>
 
 <main class="wrap">
+<style>
+.hero{position:relative;margin:0 calc(50% - 50vw);height:clamp(460px,72vh,640px);color:#fff;overflow:hidden;background:#6b7d9e}
+.hero canvas{position:absolute;inset:0;width:100%;height:100%;animation:fadein 1.2s ease both}
+@keyframes fadein{from{opacity:0}}
+.hero::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgb(0 0 0/.28) 0,rgb(0 0 0/0) 22%,rgb(0 0 0/0) 42%,rgb(0 0 0/.5) 100%);pointer-events:none}
+.heroIn{position:relative;z-index:1;height:100%;max-width:560px;margin:0 auto;display:flex;flex-direction:column;justify-content:space-between;padding:calc(14px + env(safe-area-inset-top)) 20px 52px;text-shadow:0 1px 12px rgb(0 0 0/.35)}
+.brandmark{font:700 20px "Noto Serif TC",serif}
+.glass{min-height:44px;padding:0 14px;border-radius:22px;border:1px solid rgb(255 255 255/.45);background:rgb(255 255 255/.18);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);color:#fff;font-size:15px;text-shadow:none}
+.bigT{font:700 clamp(88px,30vw,132px)/.95 "Noto Serif TC",serif;letter-spacing:-.03em}
+.heroDesc{font:700 24px "Noto Serif TC",serif;margin-top:6px}
+.heroSmall{font-size:15px;opacity:.95}
+.hero + .card{position:relative;z-index:2;margin-top:-28px}
+</style>
 <section id="v-today">
-  <div class="card" id="wxCard">
-    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
-      <button type="button" class="chip" id="placeBtn" aria-label="切換地點"><span id="placeName">目前位置</span><span aria-hidden="true">▾</span></button>
-      <span class="muted" id="wxTime" style="font-size:13px"></span>
+  <div class="hero" id="hero">
+    <canvas id="skyCv" aria-hidden="true"></canvas>
+    <div class="heroIn">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
+        <span class="brandmark">今日香氛</span>
+        <button type="button" class="glass" id="placeBtn" aria-label="切換地點"><span id="placeName">目前位置</span><span aria-hidden="true"> ▾</span></button>
+      </div>
+      <div class="heroBottom">
+        <div id="wxTod" class="heroSmall"></div>
+        <div id="wxTemp" class="bigT">--°</div>
+        <div id="wxDesc" class="heroDesc">讀取天氣中…</div>
+        <div id="wxMeta" class="heroSmall"></div>
+        <p id="wxNote" class="heroSmall" style="margin:8px 0 0"></p>
+        <span id="wxTime" class="heroSmall" style="opacity:.75"></span>
+      </div>
     </div>
-    <div style="display:flex;align-items:center;gap:16px;margin-top:12px">
-      <div id="wxTemp" style="font:700 clamp(44px,13vw,56px)/1 'Noto Serif TC',serif;white-space:nowrap">--°</div>
-      <div><div id="wxDesc" style="font-size:18px;font-weight:500">讀取天氣中…</div><div id="wxMeta" class="muted" style="font-size:14px"></div></div>
-    </div>
-    <p id="wxNote" class="muted" style="font-size:13px;margin:10px 0 0"></p>
   </div>
 
   <div class="card">
@@ -361,21 +380,78 @@ $('#del').onclick=async()=>{if(!editing)return;const b=$('#del');if(b.dataset.ar
  b.dataset.armed='';b.textContent='刪除';try{await store.remove(editing.id);closeForm();toast('已刪除')}catch{toast('刪除失敗')}};
 
 /* ---------- tabs & init ---------- */
-function switchTab(t){['today','shelf'].forEach(x=>{$('#v-'+x).hidden=x!==t;$('#t-'+x).setAttribute('aria-selected',x===t)});
+function switchTab(t){$("header.top").hidden=t==="today";['today','shelf'].forEach(x=>{$('#v-'+x).hidden=x!==t;$('#t-'+x).setAttribute('aria-selected',x===t)});
  $('#ttl').textContent=t==='today'?'今日香氛':'我的香水櫃';renderSub();window.scrollTo(0,0)}
+$('header.top').hidden=true;
 $('#t-today').onclick=()=>switchTab('today');$('#t-shelf').onclick=()=>switchTab('shelf');
 function renderSub(){const d=new Date();$('#sub').textContent=$('#v-today').hidden?`${perfumes.length} 支收藏 · 點香調輪篩選`:`${d.getMonth()+1} 月 ${d.getDate()} 日 · 選好行程和穿搭，我來配香`}
 function renderAll(){renderShelf();renderSub();$('#goHint').textContent=perfumes.length?`將從 ${perfumes.length} 支香水中挑選`:'香水櫃還是空的，先去新增幾支吧';if(lastRank.length){const keep=lastAI;lastRank=perfumes.map(score).sort((a,b)=>b.s-a.s);if($('#result').innerHTML&&!busy)renderResult(keep)}}
 
 chips($('#occ'),OCC,'occ');chips($('#sty'),STY,'sty');chips($('#col'),COL,'col',true);
 $('#go').onclick=rec;
+/* ---------- impressionist sky painter ---------- */
+const PAL={
+ dawn:{sky:['#7d90c2','#e6b4b2','#f7d6a8'],sun:'#fff1c9',cloud:'#f8d8d0',trees:'#5b6784',water:['#e7bfa9','#6a7cab'],sunAt:[.24,.62]},
+ day:{sky:['#4a82c6','#8cbbe6','#dbeaf2'],sun:'#fffbe8',cloud:'#ffffff',trees:'#4a7656',water:['#a8cae3','#3d6ca5'],sunAt:[.72,.22]},
+ dusk:{sky:['#3b3d77','#c86f88','#f3a75e'],sun:'#ffd47c',cloud:'#f5b39b',trees:'#3a3350',water:['#e4986a','#383a6b'],sunAt:[.76,.66]},
+ night:{sky:['#0a1330','#1c2a54','#36467a'],sun:'#f4eed6',cloud:'#4c5a80',trees:'#0d1829',water:['#2c3c67','#091126'],sunAt:[.74,.2]}};
+const hx=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));
+const mix=(a,b,t)=>a.map((v,i)=>v+(b[i]-v)*t);
+const css=(c,a=1)=>`rgba(${c.map(v=>Math.max(0,Math.min(255,Math.round(v)))).join(',')},${a})`;
+function rng(s){return()=>{s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function wkind(code){return code>=95?'storm':(code>=71&&code<=77)||code===85||code===86?'snow':code>=51?'rain':code>=45?'fog':code===3?'overcast':code===2?'partly':'clear'}
+function paintSky(cv,kind,tod,wind){
+ const dpr=Math.min(2,window.devicePixelRatio||1),W=cv.clientWidth,H=cv.clientHeight;if(!W||!H)return;
+ cv.width=W*dpr;cv.height=H*dpr;const x=cv.getContext('2d');x.setTransform(dpr,0,0,dpr,0,0);x.lineCap='round';
+ const P=PAL[tod],r=rng(W*7+H+kind.length*131+tod.length);
+ const greyBy={clear:0,partly:.08,overcast:.55,fog:.45,rain:.6,storm:.62,snow:.5}[kind];
+ const greyC=hx(kind==='fog'||kind==='snow'?(tod==='night'?'#56606f':'#dfe3e7'):kind==='storm'?(tod==='night'?'#141820':'#3c4350'):(tod==='night'?'#1e2430':'#7d8692'));
+ const G=c=>mix(hx(c),greyC,greyBy);
+ const sky=P.sky.map(G),water=P.water.map(G),trees=G(P.trees),cloudHi=G(P.cloud),sunC=hx(P.sun);
+ const hz=H*.64,j=(c,a)=>c.map(v=>v+(r()-.5)*a);
+ const skyAt=t=>t<.5?mix(sky[0],sky[1],t*2):mix(sky[1],sky[2],(t-.5)*2);
+ // base wash
+ let g=x.createLinearGradient(0,0,0,hz);g.addColorStop(0,css(sky[0]));g.addColorStop(.5,css(sky[1]));g.addColorStop(1,css(sky[2]));x.fillStyle=g;x.fillRect(0,0,W,hz+2);
+ g=x.createLinearGradient(0,hz,0,H);g.addColorStop(0,css(water[0]));g.addColorStop(1,css(water[1]));x.fillStyle=g;x.fillRect(0,hz,W,H-hz);
+ const dab=(px,py,len,wd,ang,col,a)=>{x.strokeStyle=css(col,a);x.lineWidth=wd;x.beginPath();x.moveTo(px-Math.cos(ang)*len/2,py-Math.sin(ang)*len/2);x.lineTo(px+Math.cos(ang)*len/2,py+Math.sin(ang)*len/2);x.stroke()};
+ const tilt=wind?-.45:-.18;
+ // sky strokes
+ const nS=W*hz/70;for(let i=0;i<nS;i++){const py=r()*hz,px=r()*W;dab(px,py,10+r()*16,4+r()*5,tilt+(r()-.5)*.6,j(skyAt(py/hz),34),.5)}
+ // sun or moon
+ const showSun=kind==='clear'||kind==='partly'||((tod==='dawn'||tod==='dusk')&&kind==='overcast');
+ const sx=P.sunAt[0]*W,sy=P.sunAt[1]*hz,R=Math.min(W,H)*(tod==='night'?.05:.08);
+ if(showSun){const gl=x.createRadialGradient(sx,sy,0,sx,sy,R*5);gl.addColorStop(0,css(sunC,tod==='night'?.35:.6));gl.addColorStop(1,css(sunC,0));x.fillStyle=gl;x.fillRect(0,0,W,hz);
+  for(let i=0;i<420;i++){const rr=Math.pow(r(),.7)*R*2.4,a=r()*Math.PI*2,px=sx+Math.cos(a)*rr,py=sy+Math.sin(a)*rr;if(py>hz)continue;
+   dab(px,py,6+r()*10,3+r()*4,a+Math.PI/2+(r()-.5)*.5,j(mix(sunC,skyAt(py/hz),Math.min(1,rr/(R*2.4))),20),rr<R*.9?.95:.6*Math.max(0,1-(rr-R*.9)/(R*1.5)))}}
+ if(tod==='night'&&(kind==='clear'||kind==='partly'))for(let i=0;i<W*hz/1800;i++){x.fillStyle=css([245,240,220],.4+r()*.5);x.beginPath();x.arc(r()*W,r()*hz*.8,.6+r()*1.3,0,7);x.fill()}
+ // clouds
+ const nC={clear:1,partly:4,overcast:10,fog:2,rain:11,storm:12,snow:9}[kind];
+ const shade=mix(cloudHi,greyC,kind==='rain'||kind==='storm'?.7:.4);
+ for(let c=0;c<nC;c++){const cx=r()*W*1.2-W*.1,cy=hz*(.1+r()*.55),cw=W*(.18+r()*(nC>6?.4:.25)),ch=cw*(.28+r()*.15);
+  for(let i=0;i<cw*ch/22;i++){const u=r()*2-1,v=r()*2-1;if(u*u+v*v>1)continue;const px=cx+u*cw/2,py=cy+v*ch/2;
+   dab(px,py,8+r()*14,5+r()*6,tilt+(r()-.5)*.8,j(mix(cloudHi,shade,(v+1)/2*.9),26),.62)}}
+ // tree line
+ for(let px=-10;px<W+10;px+=3){const h=14+10*Math.sin(px/37)+8*Math.sin(px/13+1)+r()*10;
+  for(let k=0;k<3;k++)dab(px+r()*4,hz-r()*h,5+r()*7,3+r()*4,-Math.PI/2+(r()-.5)*.9,j(mix(trees,sky[2],r()*.25),28),.8)}
+ // water
+ const nW=W*(H-hz)/55;for(let i=0;i<nW;i++){const py=hz+Math.pow(r(),1.3)*(H-hz),px=r()*W,t=(py-hz)/(H-hz);
+  let col=mix(water[0],water[1],t);if(t<.12)col=mix(trees,col,t/.12*.8+.2);
+  if(showSun&&Math.abs(px-sx)<R*1.6*(1+t)&&r()<.75)col=mix(col,sunC,.75-t*.5);
+  dab(px,py,14+r()*22*(1+t),2+r()*3*(1+t),(r()-.5)*.12,j(col,30),.6)}
+ // weather overlays
+ if(kind==='fog'){const fg=x.createLinearGradient(0,hz*.3,0,H);fg.addColorStop(0,css(greyC,.05));fg.addColorStop(.5,css(greyC,.38));fg.addColorStop(1,css(greyC,.12));x.fillStyle=fg;x.fillRect(0,0,W,H);
+  for(let i=0;i<W*H/600;i++)dab(r()*W,hz*.4+r()*H*.5,30+r()*40,6+r()*6,(r()-.5)*.1,j(greyC,14),.18)}
+ if(kind==='rain'||kind==='storm'){const ang=Math.PI/2+(wind?.38:.16);for(let i=0;i<W*H/(kind==='storm'?260:380);i++)dab(r()*W,r()*H,16+r()*20,1+r()*1.2,ang,[215,225,238],kind==='storm'?.14+r()*.14:.2+r()*.18)}
+ if(kind==='snow')for(let i=0;i<W*H/500;i++){x.fillStyle=css([250,252,255],.55+r()*.4);x.beginPath();x.arc(r()*W,r()*H,1+r()*2.2,0,7);x.fill()}
+}
+
 /* ---------- live weather ---------- */
 const WDESC=c=>c>=95?'雷雨':c>=80?'陣雨':c>=71?'下雪':c>=61?'下雨':c>=51?'毛毛雨':c>=45?'起霧':c===3?'陰天':c===2?'多雲':c===1?'大致晴朗':'晴朗';
 let wxOk=false;
 const places=()=>ls.get('scent.places',[]);
 function showPlace(){$('#placeName').textContent=st.place?st.place.name:(st.hereName?`目前位置 · ${st.hereName}`:'目前位置')}
 async function fetchWeather(la,lo){
- const w=await (await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${la}&longitude=${lo}&current=temperature_2m,apparent_temperature,relative_humidity_2m,weather_code,wind_speed_10m&daily=temperature_2m_max,temperature_2m_min,precipitation_probability_max&timezone=auto&forecast_days=1`)).json();
+ const w=await (await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${la}&longitude=${lo}&current=temperature_2m,apparent_temperature,relative_humidity_2m,weather_code,wind_speed_10m&daily=temperature_2m_max,temperature_2m_min,precipitation_probability_max,sunrise,sunset&timezone=auto&forecast_days=1`)).json();
  const c=w.current,d=w.daily;const t=Math.round(c.apparent_temperature??c.temperature_2m);const rainP=d.precipitation_probability_max?.[0]??0;
  st.temp=t;st.sky=(c.weather_code>=51||rainP>=60)?'rain':c.wind_speed_10m>=30?'wind':c.weather_code>=2?'cloud':'sun';
  st.hum=c.relative_humidity_2m>=78?'wet':c.relative_humidity_2m<=50?'dry':'norm';
@@ -384,8 +460,16 @@ async function fetchWeather(la,lo){
  $('#wxDesc').textContent=`${WDESC(c.weather_code)} · 體感 ${t}°`;
  $('#wxMeta').textContent=`${Math.round(d.temperature_2m_min[0])}–${Math.round(d.temperature_2m_max[0])}° · 濕度 ${c.relative_humidity_2m}% · 降雨 ${rainP}%`;
  $('#wxTime').textContent=new Date().toLocaleTimeString('zh-TW',{hour:'2-digit',minute:'2-digit'})+' 更新';
+ const mm=s=>{const [h,m]=String(s).slice(11,16).split(':');return +h*60+ +m};const now=mm(c.time),sr=mm(d.sunrise[0]),ss=mm(d.sunset[0]);
+ st.tod=now<sr-45||now>ss+60?'night':now<sr+100?'dawn':now>ss-80?'dusk':'day';st.wk=wkind(c.weather_code);st.windy=c.wind_speed_10m>=25;repaint();
  $('#wxNote').textContent=st.hum==='wet'?'潮濕悶熱，會優先推薦清爽、擴散低的香水。':st.sky==='rain'?'可能下雨，木質與苔蘚調在雨天表現很好。':'';
- wxOk=true;saveCtx();if(lastRank.length)renderAll()}
+ wxOk=true;wxAt=Date.now();saveCtx();if(lastRank.length)renderAll()}
+const TODL={dawn:'清晨',day:'白天',dusk:'傍晚',night:'夜晚'};
+function localTod(){const h=new Date().getHours();return h<5||h>=19?'night':h<8?'dawn':h<17?'day':'dusk'}
+function repaint(){const tod=st.tod||localTod();$('#wxTod').textContent=TODL[tod]+(st.place?' · '+st.place.name:'');paintSky($('#skyCv'),st.wk||'partly',tod,!!st.windy)}
+let lastW=0;new ResizeObserver(()=>{const w=$('#skyCv').clientWidth;if(w&&w!==lastW){lastW=w;repaint()}}).observe($('#skyCv'));
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&Date.now()-wxAt>15*60e3)loadWeather()});
+let wxAt=0;
 function wxFail(msg){wxOk=false;$('#wxDesc').textContent=msg;$('#wxMeta').textContent='';$('#wxTemp').textContent='--°';$('#wxNote').textContent='點上方地點，改用城市搜尋。'}
 function loadWeather(){showPlace();$('#wxDesc').textContent='讀取天氣中…';
  if(st.place){fetchWeather(st.place.lat,st.place.lon).catch(()=>wxFail('天氣讀取失敗'));return}
