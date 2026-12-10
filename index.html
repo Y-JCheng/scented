@@ -247,7 +247,9 @@ const store={mode:'local',col:null,
      err=>{clearTimeout(to);$('#sync').textContent='雲端讀取失敗';});
     return}
   }catch(e){}
-  this.mode='local';perfumes=ls.get('scent.perfumes',[]);$('#sync').textContent='僅存在本機';renderAll()},
+  this.mode='local';const saved=ls.get('scent.perfumes',null);perfumes=saved||[];
+  if(saved===null){try{const r=await fetch('perfumes.json',{cache:'no-store'});if(r.ok){const j=await r.json();if(Array.isArray(j.perfumes)){perfumes=j.perfumes;ls.set('scent.perfumes',perfumes)}}}catch{}}
+ $('#sync').textContent='僅存在本機';renderAll()},
  async save(p){if(this.mode==='cloud'){const {id,...data}=p;await this.col.doc(id).set(data)}else{const i=perfumes.findIndex(x=>x.id===p.id);i<0?perfumes.push(p):perfumes[i]=p;ls.set('scent.perfumes',perfumes);renderAll()}},
  async remove(id){if(this.mode==='cloud'){await this.col.doc(id).delete()}else{perfumes=perfumes.filter(x=>x.id!==id);ls.set('scent.perfumes',perfumes);renderAll()}}
 };
