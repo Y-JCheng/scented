@@ -3,9 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>今日香氛</title>
+<title>Scented</title>
 <meta name="claude:search" content="A phone-first perfume wardrobe app. Keep a personal fragrance collection with notes, concentration, longevity and sillage, see it on a fragrance wheel, and get a daily scent pick from weather, plans, outfit style and colour palette. Rule scoring plus an AI stylist that explains its pick and can ask a follow-up question. Like a scent diary or perfume closet.">
-<link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-180.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="theme-color" content="#a8405a">
+<link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-180.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Scented"><meta name="theme-color" content="#a8405a">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@500;700&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
@@ -45,7 +45,7 @@ button{cursor:pointer}
 </style>
 <header class="wrap top">
   <div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px">
-    <h1 id="ttl">今日香氛</h1><span class="sync" id="sync">載入中…</span>
+    <h1 id="ttl">Scented</h1><span class="sync" id="sync">載入中…</span>
   </div>
   <p id="sub"></p>
 </header>
@@ -78,7 +78,7 @@ button{cursor:pointer}
     <canvas id="skyCv" aria-hidden="true"></canvas>
     <div class="heroIn">
       <div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
-        <span class="brandmark">今日香氛</span>
+        <span class="brandmark">Scented</span>
         <button type="button" class="glass" id="placeBtn" aria-label="切換地點"><span id="placeName">目前位置</span><span aria-hidden="true"> ▾</span></button>
       </div>
       <div class="heroBottom">
@@ -381,7 +381,7 @@ $('#del').onclick=async()=>{if(!editing)return;const b=$('#del');if(b.dataset.ar
 
 /* ---------- tabs & init ---------- */
 function switchTab(t){$("header.top").hidden=t==="today";['today','shelf'].forEach(x=>{$('#v-'+x).hidden=x!==t;$('#t-'+x).setAttribute('aria-selected',x===t)});
- $('#ttl').textContent=t==='today'?'今日香氛':'我的香水櫃';renderSub();window.scrollTo(0,0)}
+ $('#ttl').textContent=t==='today'?'Scented':'我的香水櫃';renderSub();window.scrollTo(0,0)}
 $('header.top').hidden=true;
 $('#t-today').onclick=()=>switchTab('today');$('#t-shelf').onclick=()=>switchTab('shelf');
 function renderSub(){const d=new Date();$('#sub').textContent=$('#v-today').hidden?`${perfumes.length} 支收藏 · 點香調輪篩選`:`${d.getMonth()+1} 月 ${d.getDate()} 日 · 選好行程和穿搭，我來配香`}
