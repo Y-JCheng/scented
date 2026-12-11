@@ -94,7 +94,7 @@ button{cursor:pointer}
   <div class="hero" id="hero">
     <div class="heroIn">
       <div class="heroTop" style="display:flex;justify-content:space-between;align-items:center;gap:8px">
-        <button type="button" class="brandmark" id="brandBtn" aria-label="打開我的香水櫃">Scented</button>
+        <div style="display:flex;align-items:center;gap:10px"><span class="brandmark">Scented</span><button type="button" class="glass shelfPill" id="brandBtn" aria-label="打開我的香水櫃"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 3h6v3H9z"/><path d="M10 6v2.2M14 6v2.2"/><rect x="5" y="8.2" width="14" height="12.8" rx="3"/><path d="M8.5 13h7"/></svg><span id="pillN">香水櫃</span></button></div>
         <button type="button" class="glass" id="placeBtn" aria-label="切換地點"><span id="placeName">目前位置</span><span aria-hidden="true"> ▾</span></button>
       </div>
       <div class="heroBottom">
@@ -117,7 +117,7 @@ button{cursor:pointer}
     <p class="lbl" style="margin-top:16px">穿搭風格</p><div class="chips" id="sty"></div>
     <p class="lbl" style="margin-top:16px">穿搭色系</p><div class="chips" id="col"></div>
   </div>
-  <button type="button" class="foot" id="footShelf"></button>
+  <div class="footRow"><button type="button" class="btn" id="footAdd">＋ 新增香水</button><button type="button" class="btn ghost lg" id="footShelf"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 3h6v3H9z"/><path d="M10 6v2.2M14 6v2.2"/><rect x="5" y="8.2" width="14" height="12.8" rx="3"/><path d="M8.5 13h7"/></svg> <span id="footN">管理收藏</span> ›</button></div>
 
 
 </section>
@@ -145,7 +145,11 @@ button{cursor:pointer}
 <style>
 .res h2{font-size:28px;margin:2px 0 4px}
 .res h2 button,.rank .nm{all:unset;cursor:pointer;-webkit-tap-highlight-color:transparent}.res h2 button:focus-visible,.rank .nm:focus-visible{outline:2px solid var(--rose);outline-offset:2px}
-.foot{display:block;margin:18px auto 8px;min-height:44px;padding:0 18px;background:none;border:0;color:#fff;font-size:14px;opacity:.85;text-shadow:0 1px 8px rgb(0 0 0/.5);text-decoration:underline;text-underline-offset:4px;text-decoration-color:rgb(255 255 255/.45)}
+.shelfPill{display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:0 12px;font-size:14px}
+.footRow{display:flex;gap:10px;margin:18px 0 8px}.footRow .btn{flex:1;display:inline-flex;align-items:center;justify-content:center;gap:6px;border-radius:18px}
+.pen{margin-left:6px;vertical-align:-1px;opacity:.55}.rank .nm .pen{width:13px;height:13px}
+.res h2 button{border-bottom:1px dashed color-mix(in srgb,var(--ink) 25%,transparent)}
+.foot0{display:block;margin:18px auto 8px;min-height:44px;padding:0 18px;background:none;border:0;color:#fff;font-size:14px;opacity:.85;text-shadow:0 1px 8px rgb(0 0 0/.5);text-decoration:underline;text-underline-offset:4px;text-decoration-color:rgb(255 255 255/.45)}
 .slide-u{animation:slideU .38s cubic-bezier(.2,.8,.2,1)}@keyframes slideU{from{opacity:0;transform:translateY(60px)}}
 .res .brand{font-size:14px;color:var(--mute)}
 .why{margin:10px 0 0;font-size:16px}
@@ -329,7 +333,7 @@ function renderResult(ai,state){const top=lastRank.slice(0,5);if(!top.length){$(
  $('#result').innerHTML=`<div class="card lg res ${ai?'ai':''}">
   <p class="lbl">${ai?'Claude 的選擇':'今日推薦'} · ${esc(ctx)}</p>
   <div class="brand"><i class="dot" style="background:${pf.c}"></i>${esc(pick.brand)} · ${pf.zh} · ${esc(pick.conc||'')}</div>
-  <h2><button type="button" data-edit="${esc(pick.id)}" aria-label="編輯 ${esc(pick.name)}">${esc(pick.name)}</button></h2>
+  <h2><button type="button" data-edit="${esc(pick.id)}" aria-label="編輯 ${esc(pick.name)}">${esc(pick.name)}<svg class="pen" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg></button></h2>
   ${ai?`<p class="why">${esc(ai.reason)}</p>`:`<p class="why">${esc((top[0].why.join('、')||'綜合條件最平衡'))}</p>`}
   ${ai?.tip?`<p class="why muted" style="font-size:15px">噴法：${esc(ai.tip)}</p>`:''}
   ${ai?.alt&&perfumes.some(p=>p.id===ai.alt)?`<p class="why muted" style="font-size:15px">備選：${esc(perfumes.find(p=>p.id===ai.alt).name)} — ${esc(ai.altReason||'')}</p>`:''}
@@ -340,7 +344,7 @@ function renderResult(ai,state){const top=lastRank.slice(0,5);if(!top.length){$(
   ${ai?'<div style="margin-top:12px"><button class="chip" id="again">換一支</button></div>':''}
   <hr class="div">
   <p class="lbl">香調輪上的今日落點</p><div class="wheel" id="wheelToday"></div>
-  <div style="margin-top:8px">${top.map((r,i)=>`<div class="rank"><b>${i+1}</b><div><button type="button" class="nm" data-edit="${esc(r.p.id)}" style="font-weight:500">${esc(r.p.name)}</button><div class="muted" style="font-size:13px"><i class="dot" style="background:${(FAM[r.p.fam]??FAM[7]).c}"></i>${esc(r.p.brand)} · ${esc(r.why.slice(0,2).join('、')||(FAM[r.p.fam]??FAM[7]).zh)}</div></div><div class="bar" aria-label="分數"><span style="width:${pct(r.s)}%"></span></div></div>`).join('')}</div></div>`;
+  <div style="margin-top:8px">${top.map((r,i)=>`<div class="rank"><b>${i+1}</b><div><button type="button" class="nm" data-edit="${esc(r.p.id)}" style="font-weight:500" aria-label="編輯 ${esc(r.p.name)}">${esc(r.p.name)}<svg class="pen" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg></button><div class="muted" style="font-size:13px"><i class="dot" style="background:${(FAM[r.p.fam]??FAM[7]).c}"></i>${esc(r.p.brand)} · ${esc(r.why.slice(0,2).join('、')||(FAM[r.p.fam]??FAM[7]).zh)}</div></div><div class="bar" aria-label="分數"><span style="width:${pct(r.s)}%"></span></div></div>`).join('')}</div></div>`;
  wheel($('#wheelToday'),{lit:new Set(top.map(r=>r.p.fam)),ranks,center:[pick.name.length>6?pf.zh:pick.name,pf.zh===pick.name?'':'今日首選']});
  if($('#again'))$('#again').onclick=()=>{aiHistory.push({role:'user',content:'我不太想要這支，請從其他候選中換一支，理由要不同。'});askAI(true)};
  if($('#aiQ'))$('#aiQ').onclick=e=>{const b=e.target.closest('.chip');if(!b)return;aiHistory.push({role:'user',content:`回答你的問題「${ai.question}」：${ai.options[+b.dataset.i]}。請據此重新推薦，這次不要再提問。`});askAI(true)};
@@ -415,7 +419,7 @@ function switchTab(t,fromHash){if(t===curTab)return;tabY[curTab]=scrollY;curTab=
  if(!fromHash){if(t==='shelf')history.pushState(null,'','#shelf');else if(location.hash==='#shelf')history.back()}}
 $('main').addEventListener('animationend',()=>$('main').classList.remove('slide-u'));
 addEventListener('popstate',()=>{switchTab(location.hash==='#shelf'?'shelf':'today',true)});
-$('#brandBtn').onclick=()=>switchTab('shelf');$('#closeShelf').onclick=()=>switchTab('today');$('#footShelf').onclick=()=>switchTab('shelf');
+$('#brandBtn').onclick=()=>switchTab('shelf');$('#closeShelf').onclick=()=>switchTab('today');$('#footShelf').onclick=()=>switchTab('shelf');$('#footAdd').onclick=()=>openForm();
 $('#result').addEventListener('click',e=>{const b=e.target.closest('[data-edit]');if(b){const p=perfumes.find(x=>x.id===b.dataset.edit);if(p)openForm(p)}});
 $('header.top').hidden=true;document.body.classList.add('today');
 {const big=$('.heroBottom'),topR=$('.heroTop'),mini=$('#mini');let q=false;
@@ -427,7 +431,7 @@ $('header.top').hidden=true;document.body.classList.add('today');
  new MutationObserver(sync).observe($('#hero'),{subtree:true,childList:true,characterData:true});sync();
  $('#miniPlace').onclick=()=>openCity();}
 function renderSub(){const d=new Date();$('#sub').textContent=$('#v-today').hidden?`${perfumes.length} 支收藏 · 點香調輪篩選`:`${d.getMonth()+1} 月 ${d.getDate()} 日 · 選好行程和穿搭，我來配香`}
-function renderAll(){renderShelf();renderSub();$('#footShelf').textContent=`香水櫃 · ${perfumes.length} 支 · 新增或管理`;const had=lastRank.length;pfReady=true;maybeAuto();if(had){const keep=lastAI;lastRank=perfumes.map(score).sort((a,b)=>b.s-a.s);if($('#result').innerHTML&&!busy)renderResult(keep)}}
+function renderAll(){renderShelf();renderSub();$('#footN').textContent=`管理收藏（${perfumes.length}）`;$('#pillN').textContent=`香水櫃 ${perfumes.length}`;const had=lastRank.length;pfReady=true;maybeAuto();if(had){const keep=lastAI;lastRank=perfumes.map(score).sort((a,b)=>b.s-a.s);if($('#result').innerHTML&&!busy)renderResult(keep)}}
 
 chips($('#occ'),OCC,'occ');chips($('#sty'),STY,'sty');chips($('#col'),COL,'col',true);
 /* ---------- impressionist sky painter ---------- */
