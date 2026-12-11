@@ -79,14 +79,13 @@ button{cursor:pointer}
 .mini.on{opacity:1;transform:none}
 .mini b{font:700 28px/1 "Cormorant Garamond","Noto Serif TC",serif}
 .mini span{font-size:14px;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#goHint{color:#fff;text-shadow:0 1px 6px rgb(0 0 0/.5)}
 
 .brandmark{font:700 20px "Cormorant Garamond","Noto Serif TC",serif}
 .glass{min-height:44px;padding:0 14px;border-radius:22px;border:1px solid rgb(255 255 255/.45);background:rgb(255 255 255/.18);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);color:#fff;font-size:15px;text-shadow:none}
 .bigT{font:700 clamp(88px,30vw,132px)/.95 "Cormorant Garamond","Noto Serif TC",serif;letter-spacing:-.03em}
 .heroDesc{font:700 24px "Cormorant Garamond","Noto Serif TC",serif;margin-top:6px}
 .heroSmall{font-size:15px;opacity:.95}
-.hero + .card{position:relative;z-index:2;margin-top:-28px}
+.hero + #result > .card:first-child{position:relative;z-index:2;margin-top:-28px}
 </style>
 <section id="v-today">
   <div class="hero" id="hero">
@@ -106,16 +105,17 @@ button{cursor:pointer}
     </div>
   </div>
 
+  <div id="result"><div class="card lg"><p class="why muted thinking" style="margin:0">正在依今天的天氣挑選…</p></div></div>
+
   <div class="card lg">
+    <p class="lbl" style="font-size:15px;color:var(--ink);font-weight:500">換個場合或穿搭？</p>
     <p class="lbl">今天的行程</p><div class="chips" id="occ"></div>
     <p class="lbl" style="margin-top:16px">穿搭風格</p><div class="chips" id="sty"></div>
     <p class="lbl" style="margin-top:16px">穿搭色系</p><div class="chips" id="col"></div>
   </div>
+  <div id="rankBox"></div>
 
-  <button class="btn" id="go" style="width:100%">推薦今天的香水</button>
-  <p class="muted" id="goHint" style="font-size:13px;text-align:center;margin:8px 0 0"></p>
 
-  <div id="result"></div>
 </section>
 
 <section id="v-shelf" hidden>
@@ -234,7 +234,8 @@ const ls={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}
 let toastT;function toast(m){let t=$('.toast');if(!t){t=document.createElement('div');t.className='toast';document.body.append(t)}t.textContent=m;t.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>t.hidden=true,2200)}
 
 /* ---------- state ---------- */
-const st=Object.assign({city:'台北',temp:22,sky:'sun',hum:'norm',occ:'work',sty:'minimal',col:'mono'},ls.get('scent.ctx',{}));
+const st=Object.assign({city:'台北',temp:22,sky:'sun',hum:'norm',occ:'work',sty:'minimal',col:'earth'},ls.get('scent.ctx',{}));
+if(st.day!==new Date().toLocaleDateString('sv')){Object.assign(st,{occ:'work',col:'earth',day:new Date().toLocaleDateString('sv')});try{localStorage.setItem('scent.ctx',JSON.stringify(st))}catch{}}
 let perfumes=[],filterFam=null,lastRank=[],aiHistory=[];
 const saveCtx=()=>ls.set('scent.ctx',st);
 
@@ -289,7 +290,7 @@ function wheel(el,{counts=null,lit=null,ranks={},sel=null,center=['',''],onPick}
 
 /* ---------- chips ---------- */
 function chips(el,items,key,swatch){el.innerHTML=items.map(it=>`<button type="button" class="chip" data-v="${it[0]}" aria-pressed="${st[key]===it[0]}">${swatch?`<i class="dot" style="background:${it[2]};margin:0;box-shadow:0 0 0 1px var(--line)"></i>`:''}${it[1]}</button>`).join('');
- el.onclick=e=>{const b=e.target.closest('.chip');if(!b)return;st[key]=b.dataset.v;saveCtx();el.querySelectorAll('.chip').forEach(c=>c.setAttribute('aria-pressed',c===b))}}
+ el.onclick=e=>{const b=e.target.closest('.chip');if(!b)return;if(st[key]===b.dataset.v)return;st[key]=b.dataset.v;saveCtx();el.querySelectorAll('.chip').forEach(c=>c.setAttribute('aria-pressed',c===b));if(pfReady)rec()}}
 
 /* ---------- scoring ---------- */
 const near=(list,i)=>list.includes(i)?1:(list.includes((i+1)%14)||list.includes((i+13)%14))?.4:0;
@@ -311,15 +312,19 @@ function score(p){const f=FAM[p.fam]??FAM[7];const T=st.temp;const why=[];let s=
  return {p,s,why}}
 
 /* ---------- today ---------- */
-function rec(){if(!wxOk)toast('還沒拿到天氣，先用上次的資料');if(!perfumes.length){toast('先到「我的香水櫃」新增香水');switchTab('shelf');return}
- lastRank=perfumes.map(score).sort((a,b)=>b.s-a.s);aiHistory=[];renderResult(null);askAI()}
-function renderResult(ai,state){const top=lastRank.slice(0,5);if(!top.length){$('#result').innerHTML='';return}
+let pfReady=false,wxSettled=false,aiT;
+function rec(){if(!perfumes.length){lastRank=[];$('#result').innerHTML='<div class="card lg"><p class="why" style="margin:0 0 12px">香水櫃還是空的，先新增幾支，我就能依天氣幫你挑。</p><button class="btn" id="goShelf">去香水櫃</button></div>';$('#goShelf').onclick=()=>switchTab('shelf');$('#rankBox').innerHTML='';return}
+ lastRank=perfumes.map(score).sort((a,b)=>b.s-a.s);aiHistory=[];lastAI=null;aiSeq++;renderResult(null,(sampleFn||apiKey())?'thinking':'off');
+ clearTimeout(aiT);aiT=setTimeout(()=>askAI(),900)}
+function maybeAuto(){if(pfReady&&wxSettled&&!lastRank.length)rec()}
+setTimeout(()=>{wxSettled=true;maybeAuto()},6000);
+function renderResult(ai,state){const top=lastRank.slice(0,5);if(!top.length){$('#result').innerHTML='';$('#rankBox').innerHTML='';return}
  const max=top[0].s,min=Math.min(...lastRank.map(r=>r.s));const pct=s=>Math.round(15+85*(s-min)/((max-min)||1));
  const pickId=ai?.pick&&perfumes.some(p=>p.id===ai.pick)?ai.pick:top[0].p.id;const pick=perfumes.find(p=>p.id===pickId);const pf=FAM[pick.fam]??FAM[7];
  const ranks={};top.forEach((r,i)=>{ranks[r.p.fam]??=i+1});
  const ctx=`${st.city||''} ${st.temp}°C ${SKY.find(x=>x[0]===st.sky)[1]} · ${OCC.find(x=>x[0]===st.occ)[1]} · ${STY.find(x=>x[0]===st.sty)[1]} · ${COL.find(x=>x[0]===st.col)[1]}`;
  $('#result').innerHTML=`<div class="card lg res ${ai?'ai':''}">
-  <p class="lbl">${ai?'Claude 的選擇':'規則評分第一名'} · ${esc(ctx)}</p>
+  <p class="lbl">${ai?'Claude 的選擇':'今日推薦'} · ${esc(ctx)}</p>
   <div class="brand"><i class="dot" style="background:${pf.c}"></i>${esc(pick.brand)} · ${pf.zh} · ${esc(pick.conc||'')}</div>
   <h2>${esc(pick.name)}</h2>
   ${ai?`<p class="why">${esc(ai.reason)}</p>`:`<p class="why">${esc((top[0].why.join('、')||'綜合條件最平衡'))}</p>`}
@@ -331,13 +336,13 @@ function renderResult(ai,state){const top=lastRank.slice(0,5);if(!top.length){$(
   </div>
   <div style="display:flex;gap:8px;margin-top:14px"><button class="btn" id="wear" data-id="${esc(pick.id)}" style="flex:1">今天就噴這支</button>${ai?'<button class="btn ghost" id="again">換一支</button>':''}</div>
  </div>
- <div class="card lg"><p class="lbl">香調輪上的今日落點</p><div class="wheel" id="wheelToday"></div>
+`;
+ $('#rankBox').innerHTML=`<div class="card lg"><p class="lbl">香調輪上的今日落點</p><div class="wheel" id="wheelToday"></div>
   <div style="margin-top:8px">${top.map((r,i)=>`<div class="rank"><b>${i+1}</b><div><div style="font-weight:500">${esc(r.p.name)}</div><div class="muted" style="font-size:13px"><i class="dot" style="background:${(FAM[r.p.fam]??FAM[7]).c}"></i>${esc(r.p.brand)} · ${esc(r.why.slice(0,2).join('、')||(FAM[r.p.fam]??FAM[7]).zh)}</div></div><div class="bar" aria-label="分數"><span style="width:${pct(r.s)}%"></span></div></div>`).join('')}</div></div>`;
  wheel($('#wheelToday'),{lit:new Set(top.map(r=>r.p.fam)),ranks,center:[pick.name.length>6?pf.zh:pick.name,pf.zh===pick.name?'':'今日首選']});
  $('#wear').onclick=async e=>{const p=perfumes.find(x=>x.id===e.target.dataset.id);if(!p)return;await store.save({...p,worn:today()});toast('已記錄：今天噴 '+p.name)};
  if($('#again'))$('#again').onclick=()=>{aiHistory.push({role:'user',content:'我不太想要這支，請從其他候選中換一支，理由要不同。'});askAI(true)};
  if($('#aiQ'))$('#aiQ').onclick=e=>{const b=e.target.closest('.chip');if(!b)return;aiHistory.push({role:'user',content:`回答你的問題「${ai.question}」：${ai.options[+b.dataset.i]}。請據此重新推薦，這次不要再提問。`});askAI(true)};
- $('#result').scrollIntoView({behavior:'smooth',block:'start'});
 }
 let sampleFn=null,busy=false;
 const apiKey=()=>ls.get('scent.key','');
@@ -345,8 +350,9 @@ async function callKey(input){const messages=typeof input==='string'?[{role:'use
  const r=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'content-type':'application/json','x-api-key':apiKey(),'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'},body:JSON.stringify({model:'claude-sonnet-5-5',max_tokens:800,messages})});
  if(!r.ok){const e=new Error('api '+r.status);e.code=r.status===429?'rate_limited':r.status===401?'bad_key':'api';throw e}
  const j=await r.json();const t=(j.content||[]).map(c=>c.text||'').join('');return JSON.parse(t.slice(t.indexOf('{'),t.lastIndexOf('}')+1))}
-async function askAI(cont){if(busy)return;if(!sampleFn&&!apiKey()){renderResult(null,'off');return}
- busy=true;renderResult(cont?lastAI:null,'thinking');$('#go').disabled=true;
+let aiSeq=0;
+async function askAI(cont){if(!sampleFn&&!apiKey()){renderResult(null,'off');return}
+ const my=cont?aiSeq:++aiSeq;busy=true;renderResult(cont?lastAI:null,'thinking');
  const cands=lastRank.slice(0,6).map(r=>({id:r.p.id,brand:r.p.brand,name:r.p.name,family:(FAM[r.p.fam]??FAM[7]).zh,top:r.p.top,mid:r.p.mid,base:r.p.base,conc:r.p.conc,longevity:r.p.lon,sillage:r.p.sil,lastWorn:r.p.worn||null,ruleScore:+r.s.toFixed(2),ruleReasons:r.why}));
  const ctx={date:today(),city:st.city,tempC:st.temp,weather:st.wxDesc||'',sky:SKY.find(x=>x[0]===st.sky)[1],humidity:HUM.find(x=>x[0]===st.hum)[1],plan:OCC.find(x=>x[0]===st.occ)[1],style:STY.find(x=>x[0]===st.sty)[1],palette:COL.find(x=>x[0]===st.col)[1]};
  const sys=`你是一位懂香水也懂穿搭的造型師。根據今天的情境，從候選香水中選一支最適合的（只能選候選裡的 id）。候選已依規則評分排序，可參考但不必照排。
@@ -356,9 +362,9 @@ async function askAI(cont){if(busy)return;if(!sampleFn&&!apiKey()){renderResult(
 只有在資訊不足、答案會明顯改變推薦時才提問；若使用者已回答過問題，question 必須為 null。`;
  const input=aiHistory.length?[{role:'user',content:sys},{role:'assistant',content:JSON.stringify(lastAI||{})},...aiHistory.slice(-1)]:sys;
  try{let v;if(!sampleFn){v=await callKey(input)}else try{v=await sampleFn.json(input,{modelTier:'default'})}catch(e){if(e&&(e.code==='not_granted'||e.code==='rate_limited'))throw e;const r=await sampleFn(input);v=JSON.parse(r.text.replace(/^[^{]*/,'').replace(/[^}]*$/,''))}
-  lastAI=v;renderResult(v);
- }catch(e){renderResult(lastAI,e&&e.code==='not_granted'?'off':'off');if(e&&e.code==='rate_limited')toast('AI 請求太頻繁，稍後再試');if(e&&e.code==='bad_key')toast('API key 無效，請到香水櫃的設定檢查')}
- finally{busy=false;$('#go').disabled=false}}
+  if(my!==aiSeq)return;lastAI=v;renderResult(v);
+ }catch(e){if(my!==aiSeq)return;renderResult(lastAI,e&&e.code==='not_granted'?'off':'off');if(e&&e.code==='rate_limited')toast('AI 請求太頻繁，稍後再試');if(e&&e.code==='bad_key')toast('API key 無效，請到香水櫃的設定檢查')}
+ finally{if(my===aiSeq)busy=false}}
 let lastAI=null;
 
 /* ---------- shelf ---------- */
@@ -428,10 +434,9 @@ $('header.top').hidden=true;document.body.classList.add('today');
  $('#miniPlace').onclick=()=>openCity();}
 $('#t-today').onclick=()=>switchTab('today');$('#t-shelf').onclick=()=>switchTab('shelf');
 function renderSub(){const d=new Date();$('#sub').textContent=$('#v-today').hidden?`${perfumes.length} 支收藏 · 點香調輪篩選`:`${d.getMonth()+1} 月 ${d.getDate()} 日 · 選好行程和穿搭，我來配香`}
-function renderAll(){renderShelf();renderSub();$('#goHint').textContent=perfumes.length?`將從 ${perfumes.length} 支香水中挑選`:'香水櫃還是空的，先去新增幾支吧';if(lastRank.length){const keep=lastAI;lastRank=perfumes.map(score).sort((a,b)=>b.s-a.s);if($('#result').innerHTML&&!busy)renderResult(keep)}}
+function renderAll(){renderShelf();renderSub();const had=lastRank.length;pfReady=true;maybeAuto();if(had){const keep=lastAI;lastRank=perfumes.map(score).sort((a,b)=>b.s-a.s);if($('#result').innerHTML&&!busy)renderResult(keep)}}
 
 chips($('#occ'),OCC,'occ');chips($('#sty'),STY,'sty');chips($('#col'),COL,'col',true);
-$('#go').onclick=rec;
 /* ---------- impressionist sky painter ---------- */
 const PAL={
  dawn:{sky:['#7d90c2','#e6b4b2','#f7d6a8'],sun:'#fff1c9',cloud:'#f8d8d0',trees:'#5b6784',water:['#e7bfa9','#6a7cab'],sunAt:[.24,.62]},
@@ -506,14 +511,14 @@ async function fetchWeather(la,lo){
  const mm=s=>{const [h,m]=String(s).slice(11,16).split(':');return +h*60+ +m};const now=mm(c.time),sr=mm(d.sunrise[0]),ss=mm(d.sunset[0]);
  st.tod=now<sr-45||now>ss+60?'night':now<sr+100?'dawn':now>ss-80?'dusk':'day';st.wk=wkind(c.weather_code);st.windy=c.wind_speed_10m>=25;repaint();
  $('#wxNote').textContent=st.hum==='wet'?'潮濕悶熱，會優先推薦清爽、擴散低的香水。':st.sky==='rain'?'可能下雨，木質與苔蘚調在雨天表現很好。':'';
- wxOk=true;wxAt=Date.now();saveCtx();if(lastRank.length)renderAll()}
+ wxOk=true;wxAt=Date.now();saveCtx();wxSettled=true;if(pfReady)rec()}
 const TODL={dawn:'清晨',day:'白天',dusk:'傍晚',night:'夜晚'};
 function localTod(){const h=new Date().getHours();return h<5||h>=19?'night':h<8?'dawn':h<17?'day':'dusk'}
 function repaint(){const tod=st.tod||localTod();$('#wxTod').textContent=TODL[tod]+(st.place?' · '+st.place.name:'');paintSky($('#skyCv'),st.wk||'partly',tod,!!st.windy)}
 let lastW=0;new ResizeObserver(()=>{const w=$('#skyCv').clientWidth;if(w&&w!==lastW){lastW=w;repaint()}}).observe($('#skyCv'));
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&Date.now()-wxAt>15*60e3)loadWeather()});
 let wxAt=0;
-function wxFail(msg){wxOk=false;$('#wxDesc').textContent=msg;$('#wxMeta').textContent='';$('#wxTemp').textContent='--°';$('#wxNote').textContent='點上方地點，改用城市搜尋。'}
+function wxFail(msg){wxOk=false;wxSettled=true;setTimeout(maybeAuto);$('#wxDesc').textContent=msg;$('#wxMeta').textContent='';$('#wxTemp').textContent='--°';$('#wxNote').textContent='點上方地點，改用城市搜尋。'}
 function loadWeather(){showPlace();$('#wxDesc').textContent='讀取天氣中…';
  if(st.place){fetchWeather(st.place.lat,st.place.lon).catch(()=>wxFail('天氣讀取失敗'));return}
  if(!navigator.geolocation){wxFail('這個瀏覽器無法定位');return}
