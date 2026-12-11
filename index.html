@@ -335,7 +335,7 @@ function renderResult(ai,state){const top=lastRank.slice(0,5);if(!top.length){$(
   ${ai?.tip?`<p class="why muted" style="font-size:15px">噴法：${esc(ai.tip)}</p>`:''}
   ${ai?.alt&&perfumes.some(p=>p.id===ai.alt)?`<p class="why muted" style="font-size:15px">備選：${esc(perfumes.find(p=>p.id===ai.alt).name)} — ${esc(ai.altReason||'')}</p>`:''}
   <div id="aiBox">${state==='thinking'?'<p class="why muted thinking">Claude 正在比對你的收藏…</p>':''}
-   ${state==='off'?`<p class="muted" style="font-size:13px;margin:10px 0 0">${apiKey()||sampleFn?'AI 這次沒有回應，以上為規則評分結果。':'以上為規則評分結果。到「我的香水櫃 → 備份與 AI 設定」填入 API key 就能開啟 AI 推薦與追問。'}</p>`:''}
+   ${state==='off'&&(apiKey()||sampleFn)?'<p class="muted" style="font-size:13px;margin:10px 0 0">AI 這次沒有回應，先顯示規則推薦。</p>':''}
    ${ai?.question?`<p class="why" style="font-weight:500">${esc(ai.question)}</p><div class="chips" id="aiQ" style="margin-top:8px">${(ai.options||[]).slice(0,4).map((o,i)=>`<button type="button" class="chip" data-i="${i}">${esc(o)}</button>`).join('')}</div>`:''}
   </div>
   ${ai?'<div style="margin-top:12px"><button class="chip" id="again">換一支</button></div>':''}
