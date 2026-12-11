@@ -42,7 +42,7 @@ button{cursor:pointer}
 </style>
 </head>
 <body>
-<canvas id="skyCv" aria-hidden="true"></canvas><div id="scrim" aria-hidden="true"></div>
+<canvas id="skyCv" aria-hidden="true"></canvas><img id="art" alt="" aria-hidden="true" decoding="async"><div id="scrim" aria-hidden="true"></div>
 <div class="mini" id="mini" aria-hidden="true"><b id="miniT">--°</b><span id="miniD"></span><button type="button" class="glass" id="miniPlace" tabindex="-1">地點 ▾</button></div>
 
 <style>
@@ -71,6 +71,8 @@ button{cursor:pointer}
 <style>
 .hero{position:relative;height:clamp(460px,74vh,660px);color:#fff}
 #skyCv{position:fixed;inset:0;width:100vw;height:100vh;height:100lvh;z-index:-2;animation:fadein 1.2s ease both}
+#art{position:fixed;inset:0;width:100vw;height:100vh;height:100lvh;z-index:-2;object-fit:cover;opacity:0;transition:opacity 1.2s ease;transform:scale(1.04)}#art.on{opacity:1}
+#artCredit{display:block;margin-top:10px;font-size:13px;font-style:italic;color:#fff;opacity:.8;text-decoration:none}#artCredit:empty{display:none}
 @keyframes fadein{from{opacity:0}}
 #scrim{position:fixed;inset:0;z-index:-1;background:linear-gradient(180deg,rgb(0 0 0/.3) 0,rgb(0 0 0/0) 20%,rgb(0 0 0/0) 40%,rgb(0 0 0/.38) 72%,rgb(0 0 0/.45) 100%);pointer-events:none}
 .heroIn{position:relative;height:100%;display:flex;flex-direction:column;justify-content:space-between;padding:calc(14px + env(safe-area-inset-top)) 4px 52px;text-shadow:0 1px 12px rgb(0 0 0/.35)}
@@ -101,6 +103,7 @@ button{cursor:pointer}
         <div id="wxMeta" class="heroSmall"></div>
         <p id="wxNote" class="heroSmall" style="margin:8px 0 0"></p>
         <span id="wxTime" class="heroSmall" style="opacity:.75"></span>
+        <a id="artCredit" target="_blank" rel="noopener"></a>
       </div>
     </div>
   </div>
@@ -512,9 +515,41 @@ async function fetchWeather(la,lo){
  st.tod=now<sr-45||now>ss+60?'night':now<sr+100?'dawn':now>ss-80?'dusk':'day';st.wk=wkind(c.weather_code);st.windy=c.wind_speed_10m>=25;repaint();
  $('#wxNote').textContent=st.hum==='wet'?'潮濕悶熱，會優先推薦清爽、擴散低的香水。':st.sky==='rain'?'可能下雨，木質與苔蘚調在雨天表現很好。':'';
  wxOk=true;wxAt=Date.now();saveCtx();wxSettled=true;if(pfReady)rec()}
+/* ---------- public-domain masterpieces from Wikimedia Commons ---------- */
+const ART=[
+ ['Monet_-_Impression,_Sunrise.jpg','印象・日出','莫內','1872','dawn','clear partly overcast fog','38%'],
+ ['Claude_Monet_-_Morning_on_the_Seine_-_Google_Art_Project.jpg','塞納河之晨','莫內','1898','dawn day','fog overcast partly','50%'],
+ ['Monet_-_Branch_of_the_Seine_near_Giverny_(Mist),_from_the_series_“Mornings_on_the_Seine”,_1897.jpg','吉維尼附近的塞納河支流（霧）','莫內','1897','dawn','fog overcast','50%'],
+ ['Claude_Monet_-_Woman_with_a_Parasol_-_Madame_Monet_and_Her_Son_-_Google_Art_Project.jpg','撐陽傘的女人','莫內','1875','day','clear partly wind','50%'],
+ ['Claude_Monet_-_Poppy_Field_-_Google_Art_Project.jpg','罌粟花田','莫內','1873','day','clear partly','30%'],
+ ['Claude_Monet_-_Spring_by_the_Seine_-_Google_Art_Project.jpg','塞納河畔之春','莫內','','day dawn','partly clear','50%'],
+ ['Claude_Monet_-_Houses_of_Parliament,_Sunlight_Effect_(Le_Parlement,_effet_de_soleil)_-_Google_Art_Project.jpg','國會大廈，陽光效果','莫內','1903','day dusk','partly clear overcast','50%'],
+ ['The_Houses_of_Parliament_(Effect_of_Fog)_MET_DT1893.jpg','國會大廈，霧的效果','莫內','1903–04','day dusk','fog overcast','50%'],
+ ['Gustave_Caillebotte_-_Paris_Street;_Rainy_Day_-_Google_Art_Project.jpg','巴黎街道，雨天','卡耶博特','1877','day dusk dawn','rain','62%'],
+ ['Claude_Monet_-_Regnvær,_Etretat_-_Google_Art_Project.jpg','埃特雷塔，雨','莫內','','day dawn dusk','rain storm','50%'],
+ ['Claude_Monet_-_Rough_weather_at_Étretat_-_Google_Art_Project.jpg','埃特雷塔的狂風天','莫內','1883','day dawn dusk','storm wind rain','45%'],
+ ['Monet_-_Le_Parlement_de_Londres,_ciel_orageux.jpg','國會大廈，暴風雨的天空','莫內','1904','dusk day','storm overcast','50%'],
+ ['Claude_Monet_-_The_Magpie_-_Google_Art_Project.jpg','喜鵲','莫內','1868–69','day dawn','snow','40%'],
+ ['Claude_Monet_(French_-_Wheatstacks,_Snow_Effect,_Morning_-_Google_Art_Project.jpg','乾草堆，雪景・清晨','莫內','1891','dawn day','snow','50%'],
+ ['Claude_Monet,_Saint-Georges_majeur_au_crépuscule.jpg','黃昏的聖喬治馬焦雷島','莫內','1908','dusk','clear partly overcast fog','55%'],
+ ['Starry_Night_Over_the_Rhone.jpg','隆河上的星夜','梵谷','1888','night','clear partly','50%'],
+ ['James_McNeill_Whistler_-_Nocturne_en_bleu_et_or.jpg','夜曲：藍與金－舊巴特西橋','惠斯勒','約 1872–75','night','overcast fog rain partly clear storm snow','50%'],
+ ['James_McNeill_Whistler_-_Nocturne-_Battersea_Bridge_-_Google_Art_Project.jpg','夜曲：巴特西橋','惠斯勒','','night','fog overcast rain','50%']
+].map(([f,t,a,y,tod,k,pos])=>({f,t,a,y,tod:tod.split(' '),k:k.split(' '),pos}));
+let artKey='';
+function pickArt(kind,tod,windy){
+ let c=ART.filter(x=>x.tod.includes(tod)&&x.k.includes(kind));
+ if(windy){const w=c.filter(x=>x.k.includes('wind'));if(w.length)c=w}
+ if(!c.length)c=ART.filter(x=>x.k.includes(kind));if(!c.length)c=ART.filter(x=>x.tod.includes(tod));
+ const d=new Date(),doy=Math.floor((d-new Date(d.getFullYear(),0,0))/864e5);const order=c.map((_,k)=>c[(doy+k)%c.length]);
+ const key=order[0].f+'|'+kind+tod;if(key===artKey)return;artKey=key;$('#art').classList.remove('on');tryArt(order,0,key)}
+function tryArt(order,n,key){if(n>=order.length||artKey!==key)return;const a=order[n],img=$('#art');
+ const pre=new Image();pre.onload=()=>{if(artKey!==key)return;img.src=pre.src;img.style.objectPosition=a.pos+' 50%';img.classList.add('on');
+  const cr=$('#artCredit');cr.textContent=`${a.a}《${a.t}》${a.y?' '+a.y:''}`;cr.href='https://commons.wikimedia.org/wiki/File:'+encodeURIComponent(a.f)};
+ pre.onerror=()=>tryArt(order,n+1,key);pre.src='https://commons.wikimedia.org/wiki/Special:FilePath/'+encodeURIComponent(a.f)+'?width=1920'}
 const TODL={dawn:'清晨',day:'白天',dusk:'傍晚',night:'夜晚'};
 function localTod(){const h=new Date().getHours();return h<5||h>=19?'night':h<8?'dawn':h<17?'day':'dusk'}
-function repaint(){const tod=st.tod||localTod();$('#wxTod').textContent=TODL[tod]+(st.place?' · '+st.place.name:'');paintSky($('#skyCv'),st.wk||'partly',tod,!!st.windy)}
+function repaint(){const tod=st.tod||localTod();$('#wxTod').textContent=TODL[tod]+(st.place?' · '+st.place.name:'');paintSky($('#skyCv'),st.wk||'partly',tod,!!st.windy);pickArt(st.wk||'partly',tod,!!st.windy)}
 let lastW=0;new ResizeObserver(()=>{const w=$('#skyCv').clientWidth;if(w&&w!==lastW){lastW=w;repaint()}}).observe($('#skyCv'));
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&Date.now()-wxAt>15*60e3)loadWeather()});
 let wxAt=0;
