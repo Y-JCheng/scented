@@ -517,24 +517,24 @@ async function fetchWeather(la,lo){
  wxOk=true;wxAt=Date.now();saveCtx();wxSettled=true;if(pfReady)rec()}
 /* ---------- public-domain masterpieces from Wikimedia Commons ---------- */
 const ART=[
- ['Monet_-_Impression,_Sunrise.jpg','Impression, soleil levant','Claude Monet','1872','dawn','clear partly overcast fog','38%'],
- ['Claude_Monet_-_Morning_on_the_Seine_-_Google_Art_Project.jpg','Matinée sur la Seine','Claude Monet','1898','dawn day','fog overcast partly','50%'],
- ['Monet_-_Branch_of_the_Seine_near_Giverny_(Mist),_from_the_series_“Mornings_on_the_Seine”,_1897.jpg','Bras de Seine près de Giverny, brume','Claude Monet','1897','dawn','fog overcast','50%'],
- ['Claude_Monet_-_Woman_with_a_Parasol_-_Madame_Monet_and_Her_Son_-_Google_Art_Project.jpg','La Femme à l’ombrelle – Madame Monet et son fils','Claude Monet','1875','day','clear partly wind','50%'],
- ['Claude_Monet_-_Poppy_Field_-_Google_Art_Project.jpg','Les Coquelicots','Claude Monet','1873','day','clear partly','30%'],
- ['Claude_Monet_-_Houses_of_Parliament,_Sunlight_Effect_(Le_Parlement,_effet_de_soleil)_-_Google_Art_Project.jpg','Le Parlement, effet de soleil','Claude Monet','1903','day dusk','partly clear overcast','50%'],
- ['The_Houses_of_Parliament_(Effect_of_Fog)_MET_DT1893.jpg','Londres, le Parlement. Effet de brouillard','Claude Monet','1903–04','day dusk','fog overcast','50%'],
- ['Gustave_Caillebotte_-_Paris_Street;_Rainy_Day_-_Google_Art_Project.jpg','Rue de Paris, temps de pluie','Gustave Caillebotte','1877','day dusk dawn','rain','62%'],
- ['Claude_Monet_-_Regnvær,_Etretat_-_Google_Art_Project.jpg','Pluie, Étretat','Claude Monet','','day dawn dusk','rain storm','50%'],
- ['Claude_Monet_-_Rough_weather_at_Étretat_-_Google_Art_Project.jpg','Gros temps à Étretat','Claude Monet','1883','day dawn dusk','storm wind rain','45%'],
- ['Monet_-_Le_Parlement_de_Londres,_ciel_orageux.jpg','Le Parlement de Londres, ciel orageux','Claude Monet','1904','dusk day','storm overcast','50%'],
- ['Claude_Monet_-_The_Magpie_-_Google_Art_Project.jpg','La Pie','Claude Monet','1868–69','day dawn','snow','40%'],
- ['Claude_Monet_(French_-_Wheatstacks,_Snow_Effect,_Morning_-_Google_Art_Project.jpg','Meules, effet de neige, le matin','Claude Monet','1891','dawn day','snow','50%'],
- ['Claude_Monet,_Saint-Georges_majeur_au_crépuscule.jpg','Saint-Georges majeur au crépuscule','Claude Monet','1908','dusk','clear partly overcast fog','55%'],
- ['Starry_Night_Over_the_Rhone.jpg','La Nuit étoilée','Vincent van Gogh','1888','night','clear partly','50%'],
- ['James_McNeill_Whistler_-_Nocturne_en_bleu_et_or.jpg','Nocturne: Blue and Gold – Old Battersea Bridge','James McNeill Whistler','c. 1872–75','night','overcast fog rain partly clear storm snow','50%'],
- ['James_McNeill_Whistler_-_Nocturne-_Battersea_Bridge_-_Google_Art_Project.jpg','Nocturne: Battersea Bridge','James McNeill Whistler','','night','fog overcast rain','50%']
-].map(([f,t,a,y,tod,k,pos])=>({f,t,a,y,tod:tod.split(' '),k:k.split(' '),pos}));
+ ['Monet_-_Impression,_Sunrise.jpg','Impression, soleil levant','Claude Monet','1872','dawn','clear partly overcast fog','38%','5/59'],
+ ['Claude_Monet_-_Morning_on_the_Seine_-_Google_Art_Project.jpg','Matinée sur la Seine','Claude Monet','1898','dawn day','fog overcast partly','50%','1/15'],
+ ['Monet_-_Branch_of_the_Seine_near_Giverny_(Mist),_from_the_series_“Mornings_on_the_Seine”,_1897.jpg','Bras de Seine près de Giverny, brume','Claude Monet','1897','dawn','fog overcast','50%','8/8a'],
+ ['Claude_Monet_-_Woman_with_a_Parasol_-_Madame_Monet_and_Her_Son_-_Google_Art_Project.jpg','La Femme à l’ombrelle – Madame Monet et son fils','Claude Monet','1875','day','clear partly wind','50%','1/1b'],
+ ['Claude_Monet_-_Poppy_Field_-_Google_Art_Project.jpg','Les Coquelicots','Claude Monet','1873','day','clear partly','30%','8/89'],
+ ['Claude_Monet_-_Houses_of_Parliament,_Sunlight_Effect_(Le_Parlement,_effet_de_soleil)_-_Google_Art_Project.jpg','Le Parlement, effet de soleil','Claude Monet','1903','day dusk','partly clear overcast','50%','6/6e'],
+ ['The_Houses_of_Parliament_(Effect_of_Fog)_MET_DT1893.jpg','Londres, le Parlement. Effet de brouillard','Claude Monet','1903–04','day dusk','fog overcast','50%','a/a9'],
+ ['Gustave_Caillebotte_-_Paris_Street;_Rainy_Day_-_Google_Art_Project.jpg','Rue de Paris, temps de pluie','Gustave Caillebotte','1877','day dusk dawn','rain','62%','1/17'],
+ ['Claude_Monet_-_Regnvær,_Etretat_-_Google_Art_Project.jpg','Pluie, Étretat','Claude Monet','','day dawn dusk','rain storm','50%','a/a0'],
+ ['Claude_Monet_-_Rough_weather_at_Étretat_-_Google_Art_Project.jpg','Gros temps à Étretat','Claude Monet','1883','day dawn dusk','storm wind rain','45%','4/40'],
+ ['Monet_-_Le_Parlement_de_Londres,_ciel_orageux.jpg','Le Parlement de Londres, ciel orageux','Claude Monet','1904','dusk day','storm overcast','50%','4/49'],
+ ['Claude_Monet_-_The_Magpie_-_Google_Art_Project.jpg','La Pie','Claude Monet','1868–69','day dawn','snow','40%','7/78'],
+ ['Claude_Monet_(French_-_Wheatstacks,_Snow_Effect,_Morning_-_Google_Art_Project.jpg','Meules, effet de neige, le matin','Claude Monet','1891','dawn day','snow','50%','c/ce'],
+ ['Claude_Monet,_Saint-Georges_majeur_au_crépuscule.jpg','Saint-Georges majeur au crépuscule','Claude Monet','1908','dusk','clear partly overcast fog','55%','d/da'],
+ ['Starry_Night_Over_the_Rhone.jpg','La Nuit étoilée','Vincent van Gogh','1888','night','clear partly','50%','9/94'],
+ ['James_McNeill_Whistler_-_Nocturne_en_bleu_et_or.jpg','Nocturne: Blue and Gold – Old Battersea Bridge','James McNeill Whistler','c. 1872–75','night','overcast fog rain partly clear storm snow','50%','d/d6'],
+ ['James_McNeill_Whistler_-_Nocturne-_Battersea_Bridge_-_Google_Art_Project.jpg','Nocturne: Battersea Bridge','James McNeill Whistler','','night','fog overcast rain','50%','2/24']
+].map(([f,t,a,y,tod,k,pos,h])=>({f,t,a,y,tod:tod.split(' '),k:k.split(' '),pos,h}));
 let artKey='';
 function pickArt(kind,tod,windy){
  let c=ART.filter(x=>x.tod.includes(tod)&&x.k.includes(kind));
@@ -546,8 +546,10 @@ function setTint(rgb){const c=`rgb(${rgb.map(v=>Math.round(v)).join(',')})`;docu
 function topTint(im){try{const cv=document.createElement('canvas');cv.width=32;cv.height=32;const x=cv.getContext('2d');x.drawImage(im,0,0,32,32);
  const d=x.getImageData(0,0,32,4).data;let r=0,g=0,b=0,n=d.length/4;for(let i=0;i<d.length;i+=4){r+=d[i];g+=d[i+1];b+=d[i+2]}
  setTint([r/n*.72,g/n*.72,b/n*.72])}catch{}}
+function tintFrom(a){const t=new Image();t.crossOrigin='anonymous';t.onload=()=>topTint(t);
+ t.src=`https://upload.wikimedia.org/wikipedia/commons/thumb/${a.h}/${encodeURIComponent(a.f)}/330px-${encodeURIComponent(a.f)}`}
 function tryArt(order,n,key){if(n>=order.length||artKey!==key)return;const a=order[n],img=$('#art');
- const pre=new Image();pre.crossOrigin='anonymous';pre.onload=()=>{if(artKey!==key)return;img.src=pre.src;topTint(pre);img.style.objectPosition=a.pos+' 50%';img.classList.add('on');
+ const pre=new Image();pre.onload=()=>{if(artKey!==key)return;img.src=pre.src;tintFrom(a);img.style.objectPosition=a.pos+' 50%';img.classList.add('on');
   const cr=$('#artCredit');cr.replaceChildren();const ti=document.createElement('i');ti.textContent=a.t;cr.append(a.a+', ',ti,a.y?', '+a.y:'');cr.href='https://commons.wikimedia.org/wiki/File:'+encodeURIComponent(a.f)};
  pre.onerror=()=>tryArt(order,n+1,key);pre.src='https://commons.wikimedia.org/wiki/Special:FilePath/'+encodeURIComponent(a.f)+'?width=1920'}
 const TODL={dawn:'清晨',day:'白天',dusk:'傍晚',night:'夜晚'};
