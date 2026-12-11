@@ -259,11 +259,12 @@ const store={mode:'local',col:null,
 };
 
 /* ---------- wheel ---------- */
-function arc(cx,cy,r0,r1,a0,a1){const p=(r,a)=>[cx+r*Math.sin(a),cy-r*Math.cos(a)].map(n=>n.toFixed(2)).join(' ');const big=a1-a0>Math.PI?1:0;
- return `M${p(r1,a0)}A${r1} ${r1} 0 ${big} 1 ${p(r1,a1)}L${p(r0,a1)}A${r0} ${r0} 0 ${big} 0 ${p(r0,a0)}Z`}
+function arc(cx,cy,r0,r1,a0,a1,rc=7){const p=(r,a)=>[cx+r*Math.sin(a),cy-r*Math.cos(a)].map(n=>n.toFixed(2)).join(' ');
+ rc=Math.min(rc,(r1-r0)/2.2,r0*(a1-a0)/2.2);const o=rc/r1,i=rc/r0,big=a1-a0>Math.PI?1:0;
+ return `M${p(r1-rc,a0)}Q${p(r1,a0)} ${p(r1,a0+o)}A${r1} ${r1} 0 ${big} 1 ${p(r1,a1-o)}Q${p(r1,a1)} ${p(r1-rc,a1)}L${p(r0+rc,a1)}Q${p(r0,a1)} ${p(r0,a1-i)}A${r0} ${r0} 0 ${big} 0 ${p(r0,a0+i)}Q${p(r0,a0)} ${p(r0+rc,a0)}Z`}
 function wheel(el,{counts=null,lit=null,ranks={},sel=null,center=['',''],onPick}){
  const C=170,R1=160,R0=78,n=FAM.length,step=2*Math.PI/n,P=(el.id||"w")+"_";
- const segs=FAM.map(f=>{const a0=f.i*step+.012,a1=(f.i+1)*step-.012,am=(a0+a1)/2;
+ const segs=FAM.map(f=>{const a0=f.i*step+.016,a1=(f.i+1)*step-.016,am=(a0+a1)/2;
   const dim=(lit&&!lit.has(f.i))||(sel!==null&&sel!==f.i);const lr=118;
   const tx=C+lr*Math.sin(am),ty=C-lr*Math.cos(am);const cnt=counts?counts[f.i]:0;
   const br=147,bx=C+br*Math.sin(am),by=C-br*Math.cos(am);
