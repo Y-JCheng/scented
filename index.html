@@ -43,7 +43,7 @@ button{cursor:pointer}
 </head>
 <body>
 <canvas id="skyCv" aria-hidden="true"></canvas><img id="art" alt="" aria-hidden="true" decoding="async"><div id="scrim" aria-hidden="true"></div>
-<div class="mini" id="mini" aria-hidden="true"><b id="miniT">--°</b><span id="miniD"></span><button type="button" class="glass" id="miniPlace" tabindex="-1">地點 ▾</button></div>
+<div class="mini" id="mini" aria-hidden="true"><b id="miniT">--°</b><div class="miniTx"><div id="miniD"></div><div id="miniM"></div></div><button type="button" class="glass" id="miniPlace" tabindex="-1">地點 ▾</button></div>
 
 <style>
 .top{padding-top:calc(18px + env(safe-area-inset-top));padding-bottom:4px}
@@ -72,15 +72,15 @@ button{cursor:pointer}
 .hero{position:relative;height:clamp(460px,74vh,660px);color:#fff}
 #skyCv{position:fixed;inset:0;width:100vw;height:100vh;height:100lvh;z-index:-2;animation:fadein 1.2s ease both}
 #art{position:fixed;inset:0;width:100vw;height:100vh;height:100lvh;z-index:-2;object-fit:cover;opacity:0;transition:opacity 1.2s ease;transform:scale(1.04)}#art.on{opacity:1}
-#artCredit{display:block;margin-top:10px;font-size:13px;font-style:italic;color:#fff;opacity:.8;text-decoration:none}#artCredit:empty{display:none}
+#artCredit{display:block;margin-top:10px;font-size:13px;color:#fff;opacity:.85;text-decoration:none}#artCredit:empty{display:none}
 @keyframes fadein{from{opacity:0}}
 #scrim{position:fixed;inset:0;z-index:-1;background:linear-gradient(180deg,rgb(0 0 0/.3) 0,rgb(0 0 0/0) 20%,rgb(0 0 0/0) 40%,rgb(0 0 0/.38) 72%,rgb(0 0 0/.45) 100%);pointer-events:none}
 .heroIn{position:relative;height:100%;display:flex;flex-direction:column;justify-content:space-between;padding:calc(14px + env(safe-area-inset-top)) 4px 52px;text-shadow:0 1px 12px rgb(0 0 0/.35)}
 .heroTop,.heroBottom{transform-origin:left bottom;will-change:opacity,transform}
-.mini{position:fixed;left:0;right:0;top:0;z-index:15;color:#fff;padding:calc(8px + env(safe-area-inset-top)) max(16px,calc(50% - 264px)) 10px;display:flex;align-items:center;gap:10px;background:rgb(20 18 30/.28);-webkit-backdrop-filter:blur(14px) saturate(1.2);backdrop-filter:blur(14px) saturate(1.2);border-bottom:1px solid rgb(255 255 255/.15);opacity:0;transform:translateY(-100%);transition:opacity .25s,transform .25s;text-shadow:0 1px 8px rgb(0 0 0/.3)}
-.mini.on{opacity:1;transform:none}
-.mini b{font:700 28px/1 "Cormorant Garamond","Noto Serif TC",serif}
-.mini span{font-size:14px;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mini{position:fixed;left:0;right:0;top:0;z-index:15;color:#fff;padding:calc(10px + env(safe-area-inset-top)) max(20px,calc(50% - 260px)) 34px;display:flex;align-items:center;gap:14px;-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);-webkit-mask-image:linear-gradient(#000 0,#000 58%,transparent);mask-image:linear-gradient(#000 0,#000 58%,transparent);background:linear-gradient(rgb(0 0 0/.22),rgb(0 0 0/0));opacity:0;transform:translateY(-12px);transition:opacity .3s,transform .3s;text-shadow:0 1px 10px rgb(0 0 0/.4);pointer-events:none}
+.mini.on{opacity:1;transform:none;pointer-events:auto}
+.mini b{font:600 50px/.9 "Cormorant Garamond","Noto Serif TC",serif;letter-spacing:-.02em}
+.miniTx{flex:1;min-width:0}#miniD{font:600 17px/1.25 "Cormorant Garamond","Noto Serif TC",serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#miniM{font-size:13px;opacity:.9;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.mini .glass{align-self:flex-start}
 
 .brandmark{font:700 20px "Cormorant Garamond","Noto Serif TC",serif}
 .glass{min-height:44px;padding:0 14px;border-radius:22px;border:1px solid rgb(255 255 255/.45);background:rgb(255 255 255/.18);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);color:#fff;font-size:15px;text-shadow:none}
@@ -432,7 +432,7 @@ $('header.top').hidden=true;document.body.classList.add('today');
   big.style.opacity=1-p*1.1;big.style.transform=`translateY(${-p*24}px) scale(${1-p*.18})`;topR.style.opacity=1-p*1.6;
   const on=p>.8;mini.classList.toggle('on',on);mini.setAttribute('aria-hidden',!on);$('#miniPlace').tabIndex=on?0:-1};
  addEventListener('scroll',()=>{if(!q){q=true;requestAnimationFrame(upd)}},{passive:true});addEventListener('resize',upd);
- const sync=()=>{$('#miniT').textContent=$('#wxTemp').textContent;$('#miniD').textContent=[$('#wxDesc').textContent,$('#placeName').textContent].filter(Boolean).join(' · ');$('#miniPlace').textContent='地點 ▾'};
+ const sync=()=>{$('#miniT').textContent=$('#wxTemp').textContent;$('#miniD').textContent=$('#wxDesc').textContent;$('#miniM').textContent=$('#wxMeta').textContent;$('#miniPlace').textContent=($('#placeName').textContent||'地點')+' ▾'};
  new MutationObserver(sync).observe($('#hero'),{subtree:true,childList:true,characterData:true});sync();
  $('#miniPlace').onclick=()=>openCity();}
 $('#t-today').onclick=()=>switchTab('today');$('#t-shelf').onclick=()=>switchTab('shelf');
@@ -517,24 +517,23 @@ async function fetchWeather(la,lo){
  wxOk=true;wxAt=Date.now();saveCtx();wxSettled=true;if(pfReady)rec()}
 /* ---------- public-domain masterpieces from Wikimedia Commons ---------- */
 const ART=[
- ['Monet_-_Impression,_Sunrise.jpg','印象・日出','莫內','1872','dawn','clear partly overcast fog','38%'],
- ['Claude_Monet_-_Morning_on_the_Seine_-_Google_Art_Project.jpg','塞納河之晨','莫內','1898','dawn day','fog overcast partly','50%'],
- ['Monet_-_Branch_of_the_Seine_near_Giverny_(Mist),_from_the_series_“Mornings_on_the_Seine”,_1897.jpg','吉維尼附近的塞納河支流（霧）','莫內','1897','dawn','fog overcast','50%'],
- ['Claude_Monet_-_Woman_with_a_Parasol_-_Madame_Monet_and_Her_Son_-_Google_Art_Project.jpg','撐陽傘的女人','莫內','1875','day','clear partly wind','50%'],
- ['Claude_Monet_-_Poppy_Field_-_Google_Art_Project.jpg','罌粟花田','莫內','1873','day','clear partly','30%'],
- ['Claude_Monet_-_Spring_by_the_Seine_-_Google_Art_Project.jpg','塞納河畔之春','莫內','','day dawn','partly clear','50%'],
- ['Claude_Monet_-_Houses_of_Parliament,_Sunlight_Effect_(Le_Parlement,_effet_de_soleil)_-_Google_Art_Project.jpg','國會大廈，陽光效果','莫內','1903','day dusk','partly clear overcast','50%'],
- ['The_Houses_of_Parliament_(Effect_of_Fog)_MET_DT1893.jpg','國會大廈，霧的效果','莫內','1903–04','day dusk','fog overcast','50%'],
- ['Gustave_Caillebotte_-_Paris_Street;_Rainy_Day_-_Google_Art_Project.jpg','巴黎街道，雨天','卡耶博特','1877','day dusk dawn','rain','62%'],
- ['Claude_Monet_-_Regnvær,_Etretat_-_Google_Art_Project.jpg','埃特雷塔，雨','莫內','','day dawn dusk','rain storm','50%'],
- ['Claude_Monet_-_Rough_weather_at_Étretat_-_Google_Art_Project.jpg','埃特雷塔的狂風天','莫內','1883','day dawn dusk','storm wind rain','45%'],
- ['Monet_-_Le_Parlement_de_Londres,_ciel_orageux.jpg','國會大廈，暴風雨的天空','莫內','1904','dusk day','storm overcast','50%'],
- ['Claude_Monet_-_The_Magpie_-_Google_Art_Project.jpg','喜鵲','莫內','1868–69','day dawn','snow','40%'],
- ['Claude_Monet_(French_-_Wheatstacks,_Snow_Effect,_Morning_-_Google_Art_Project.jpg','乾草堆，雪景・清晨','莫內','1891','dawn day','snow','50%'],
- ['Claude_Monet,_Saint-Georges_majeur_au_crépuscule.jpg','黃昏的聖喬治馬焦雷島','莫內','1908','dusk','clear partly overcast fog','55%'],
- ['Starry_Night_Over_the_Rhone.jpg','隆河上的星夜','梵谷','1888','night','clear partly','50%'],
- ['James_McNeill_Whistler_-_Nocturne_en_bleu_et_or.jpg','夜曲：藍與金－舊巴特西橋','惠斯勒','約 1872–75','night','overcast fog rain partly clear storm snow','50%'],
- ['James_McNeill_Whistler_-_Nocturne-_Battersea_Bridge_-_Google_Art_Project.jpg','夜曲：巴特西橋','惠斯勒','','night','fog overcast rain','50%']
+ ['Monet_-_Impression,_Sunrise.jpg','Impression, soleil levant','Claude Monet','1872','dawn','clear partly overcast fog','38%'],
+ ['Claude_Monet_-_Morning_on_the_Seine_-_Google_Art_Project.jpg','Matinée sur la Seine','Claude Monet','1898','dawn day','fog overcast partly','50%'],
+ ['Monet_-_Branch_of_the_Seine_near_Giverny_(Mist),_from_the_series_“Mornings_on_the_Seine”,_1897.jpg','Bras de Seine près de Giverny, brume','Claude Monet','1897','dawn','fog overcast','50%'],
+ ['Claude_Monet_-_Woman_with_a_Parasol_-_Madame_Monet_and_Her_Son_-_Google_Art_Project.jpg','La Femme à l’ombrelle – Madame Monet et son fils','Claude Monet','1875','day','clear partly wind','50%'],
+ ['Claude_Monet_-_Poppy_Field_-_Google_Art_Project.jpg','Les Coquelicots','Claude Monet','1873','day','clear partly','30%'],
+ ['Claude_Monet_-_Houses_of_Parliament,_Sunlight_Effect_(Le_Parlement,_effet_de_soleil)_-_Google_Art_Project.jpg','Le Parlement, effet de soleil','Claude Monet','1903','day dusk','partly clear overcast','50%'],
+ ['The_Houses_of_Parliament_(Effect_of_Fog)_MET_DT1893.jpg','Londres, le Parlement. Effet de brouillard','Claude Monet','1903–04','day dusk','fog overcast','50%'],
+ ['Gustave_Caillebotte_-_Paris_Street;_Rainy_Day_-_Google_Art_Project.jpg','Rue de Paris, temps de pluie','Gustave Caillebotte','1877','day dusk dawn','rain','62%'],
+ ['Claude_Monet_-_Regnvær,_Etretat_-_Google_Art_Project.jpg','Pluie, Étretat','Claude Monet','','day dawn dusk','rain storm','50%'],
+ ['Claude_Monet_-_Rough_weather_at_Étretat_-_Google_Art_Project.jpg','Gros temps à Étretat','Claude Monet','1883','day dawn dusk','storm wind rain','45%'],
+ ['Monet_-_Le_Parlement_de_Londres,_ciel_orageux.jpg','Le Parlement de Londres, ciel orageux','Claude Monet','1904','dusk day','storm overcast','50%'],
+ ['Claude_Monet_-_The_Magpie_-_Google_Art_Project.jpg','La Pie','Claude Monet','1868–69','day dawn','snow','40%'],
+ ['Claude_Monet_(French_-_Wheatstacks,_Snow_Effect,_Morning_-_Google_Art_Project.jpg','Meules, effet de neige, le matin','Claude Monet','1891','dawn day','snow','50%'],
+ ['Claude_Monet,_Saint-Georges_majeur_au_crépuscule.jpg','Saint-Georges majeur au crépuscule','Claude Monet','1908','dusk','clear partly overcast fog','55%'],
+ ['Starry_Night_Over_the_Rhone.jpg','La Nuit étoilée','Vincent van Gogh','1888','night','clear partly','50%'],
+ ['James_McNeill_Whistler_-_Nocturne_en_bleu_et_or.jpg','Nocturne: Blue and Gold – Old Battersea Bridge','James McNeill Whistler','c. 1872–75','night','overcast fog rain partly clear storm snow','50%'],
+ ['James_McNeill_Whistler_-_Nocturne-_Battersea_Bridge_-_Google_Art_Project.jpg','Nocturne: Battersea Bridge','James McNeill Whistler','','night','fog overcast rain','50%']
 ].map(([f,t,a,y,tod,k,pos])=>({f,t,a,y,tod:tod.split(' '),k:k.split(' '),pos}));
 let artKey='';
 function pickArt(kind,tod,windy){
@@ -545,7 +544,7 @@ function pickArt(kind,tod,windy){
  const key=order[0].f+'|'+kind+tod;if(key===artKey)return;artKey=key;$('#art').classList.remove('on');tryArt(order,0,key)}
 function tryArt(order,n,key){if(n>=order.length||artKey!==key)return;const a=order[n],img=$('#art');
  const pre=new Image();pre.onload=()=>{if(artKey!==key)return;img.src=pre.src;img.style.objectPosition=a.pos+' 50%';img.classList.add('on');
-  const cr=$('#artCredit');cr.textContent=`${a.a}《${a.t}》${a.y?' '+a.y:''}`;cr.href='https://commons.wikimedia.org/wiki/File:'+encodeURIComponent(a.f)};
+  const cr=$('#artCredit');cr.replaceChildren();const ti=document.createElement('i');ti.textContent=a.t;cr.append(a.a+', ',ti,a.y?', '+a.y:'');cr.href='https://commons.wikimedia.org/wiki/File:'+encodeURIComponent(a.f)};
  pre.onerror=()=>tryArt(order,n+1,key);pre.src='https://commons.wikimedia.org/wiki/Special:FilePath/'+encodeURIComponent(a.f)+'?width=1920'}
 const TODL={dawn:'清晨',day:'白天',dusk:'傍晚',night:'夜晚'};
 function localTod(){const h=new Date().getHours();return h<5||h>=19?'night':h<8?'dawn':h<17?'day':'dusk'}
