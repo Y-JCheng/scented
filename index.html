@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="zh-Hant">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -44,7 +44,7 @@ button{cursor:pointer}
 </head>
 <body>
 <canvas id="skyCv" aria-hidden="true"></canvas><img id="art" alt="" aria-hidden="true" decoding="async"><div id="scrim" aria-hidden="true"></div>
-<div class="mini" id="mini" aria-hidden="true"><b id="miniT">--°</b><div class="miniTx"><div id="miniD"></div><div id="miniM"></div></div><button type="button" class="glass" id="miniPlace" tabindex="-1">地點 ▾</button></div>
+<div class="mini" id="mini" aria-hidden="true"><b id="miniT">--°</b><div class="miniTx"><div id="miniD"></div><div id="miniM"></div></div><button type="button" class="glass" id="miniPlace" tabindex="-1">▾</button></div>
 
 <style>
 .top{padding-top:calc(18px + env(safe-area-inset-top));padding-bottom:4px}
@@ -54,9 +54,9 @@ button{cursor:pointer}
 </style>
 <header class="wrap top">
   <div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px">
-    <h1 id="ttl">Scented</h1><button type="button" class="glass" id="closeShelf">完成</button>
+    <h1 id="ttl">Scented</h1><button type="button" class="glass" id="closeShelf" data-t="done">Done</button>
   </div>
-  <p id="sub"></p><span class="sync" id="sync">載入中…</span>
+  <p id="sub"></p><span class="sync" id="sync"></span>
 </header>
 
 <style>
@@ -94,13 +94,13 @@ button{cursor:pointer}
   <div class="hero" id="hero">
     <div class="heroIn">
       <div class="heroTop" style="display:flex;justify-content:space-between;align-items:center;gap:8px">
-        <div style="display:flex;align-items:center;gap:10px"><span class="brandmark">Scented</span><button type="button" class="glass shelfPill" id="brandBtn" aria-label="打開我的香水櫃"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 3h6v3H9z"/><path d="M10 6v2.2M14 6v2.2"/><rect x="5" y="8.2" width="14" height="12.8" rx="3"/><path d="M8.5 13h7"/></svg><span id="pillN">香水櫃</span></button></div>
-        <button type="button" class="glass" id="placeBtn" aria-label="切換地點"><span id="placeName">目前位置</span><span aria-hidden="true"> ▾</span></button>
+        <span class="brandmark">Scented</span>
+        <button type="button" class="glass" id="placeBtn" data-ta="changePlace"><span id="placeName"></span><span aria-hidden="true"> ▾</span></button>
       </div>
       <div class="heroBottom">
         <div id="wxTod" class="heroSmall"></div>
         <div id="wxTemp" class="bigT">--°</div>
-        <div id="wxDesc" class="heroDesc">讀取天氣中…</div>
+        <div id="wxDesc" class="heroDesc" data-t="wxLoading"></div>
         <div id="wxMeta" class="heroSmall"></div>
         <p id="wxNote" class="heroSmall" style="margin:8px 0 0"></p>
         <span id="wxTime" class="heroSmall" style="opacity:.75"></span>
@@ -109,15 +109,15 @@ button{cursor:pointer}
     </div>
   </div>
 
-  <div id="result"><div class="card lg"><p class="why muted thinking" style="margin:0">正在依今天的天氣挑選…</p></div></div>
+  <div id="result"><div class="card lg"><p class="why muted thinking" style="margin:0" data-t="picking"></p></div></div>
 
   <div class="card lg">
-    <p class="lbl" style="font-size:15px;color:var(--ink);font-weight:500">換個場合或穿搭？</p>
-    <p class="lbl">今天的行程</p><div class="chips" id="occ"></div>
-    <p class="lbl" style="margin-top:16px">穿搭風格</p><div class="chips" id="sty"></div>
-    <p class="lbl" style="margin-top:16px">穿搭色系</p><div class="chips" id="col"></div>
+    <p class="lbl" style="font-size:15px;color:var(--ink);font-weight:500" data-t="adjust"></p>
+    <p class="lbl" data-t="occL"></p><div class="chips" id="occ"></div>
+    <p class="lbl" style="margin-top:16px" data-t="styL"></p><div class="chips" id="sty"></div>
+    <p class="lbl" style="margin-top:16px" data-t="colL"></p><div class="chips" id="col"></div>
   </div>
-  <div class="footRow"><button type="button" class="btn" id="footAdd">＋ 新增香水</button><button type="button" class="btn ghost lg" id="footShelf"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 3h6v3H9z"/><path d="M10 6v2.2M14 6v2.2"/><rect x="5" y="8.2" width="14" height="12.8" rx="3"/><path d="M8.5 13h7"/></svg> <span id="footN">管理收藏</span> ›</button></div>
+  <div class="footRow"><button type="button" class="btn" id="footAdd" data-t="addScent"></button><button type="button" class="btn ghost lg" id="footShelf"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 3h6v3H9z"/><path d="M10 6v2.2M14 6v2.2"/><rect x="5" y="8.2" width="14" height="12.8" rx="3"/><path d="M8.5 13h7"/></svg> <span id="footN">My Scents</span> ›</button></div>
 
 
 </section>
@@ -128,14 +128,15 @@ button{cursor:pointer}
     <div class="legend" id="legend"></div>
   </div>
   <div style="display:flex;gap:8px;align-items:center">
-    <input id="q" type="search" placeholder="搜尋品牌、名稱、香材" aria-label="搜尋" class="lg" style="flex:1;min-height:44px;border-radius:16px;padding:0 14px;font-size:16px">
-    <button class="btn" id="addBtn" style="flex:none">＋ 新增</button>
+    <input id="q" type="search" data-tp="search" data-ta="search" class="lg" style="flex:1;min-height:44px;border-radius:16px;padding:0 14px;font-size:16px">
+    <button class="btn" id="addBtn" style="flex:none" data-t="add"></button>
   </div>
-  <details class="card lg" style="padding:12px 16px"><summary style="min-height:32px;cursor:pointer">備份與 AI 設定</summary>
-    <p class="muted" style="font-size:14px">資料存在這支手機的瀏覽器裡。換手機或清除瀏覽資料前，請先匯出備份。</p>
-    <div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="btn ghost" id="exp">匯出備份</button><label class="btn ghost" style="display:inline-flex;align-items:center">匯入備份<input type="file" id="imp" accept="application/json,.json" hidden></label></div>
-    <label class="f" style="margin-top:16px"><span>Anthropic API key（選填，開啟 AI 推薦；只存在這支手機）</span><input id="apiKey" type="password" autocomplete="off" placeholder="sk-ant-..."></label>
-    <p class="muted" style="font-size:13px;margin:0">沒填也能用規則推薦。到 console.anthropic.com 建立 key，建議設每月用量上限。</p>
+  <details class="card lg" style="padding:12px 16px"><summary style="min-height:32px;cursor:pointer" data-t="settings"></summary>
+    <p class="lbl" style="margin-top:12px" data-t="lang"></p><div class="chips" id="langChips"></div>
+    <p class="muted" style="font-size:14px;margin-top:18px" data-t="backupNote"></p>
+    <div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="btn ghost" id="exp" data-t="exp"></button><label class="btn ghost" style="display:inline-flex;align-items:center"><span data-t="imp"></span><input type="file" id="imp" accept="application/json,.json" hidden></label></div>
+    <label class="f" style="margin-top:16px"><span data-t="keyL"></span><input id="apiKey" type="password" autocomplete="off" placeholder="sk-ant-..."></label>
+    <p class="muted" style="font-size:13px;margin:0" data-t="keyNote"></p>
   </details>
   <p class="muted" id="filterNote" style="font-size:14px;margin:10px 2px 0"></p>
   <div id="list"></div>
@@ -184,36 +185,36 @@ button{cursor:pointer}
 
 <div class="sheet" id="citySheet" hidden>
   <div class="panel lg">
-    <div style="display:flex;justify-content:space-between;align-items:center"><h2 style="font-size:24px">選擇地點</h2><button type="button" class="btn ghost" id="cityClose">關閉</button></div>
-    <button type="button" class="chip" id="useHere" style="width:100%;justify-content:flex-start;margin:14px 0 10px">使用目前位置</button>
-    <input id="citySearch" type="search" placeholder="搜尋城市，例如 台中、東京、Paris" aria-label="搜尋城市" autocomplete="off" style="width:100%;min-height:44px;border:1px solid var(--rim);border-radius:14px;padding:0 12px;background:var(--chipg);font-size:16px">
+    <div style="display:flex;justify-content:space-between;align-items:center"><h2 style="font-size:24px" data-t="cityT"></h2><button type="button" class="btn ghost" id="cityClose" data-t="close"></button></div>
+    <button type="button" class="chip" id="useHere" style="width:100%;justify-content:flex-start;margin:14px 0 10px" data-t="useHere"></button>
+    <input id="citySearch" type="search" data-tp="cityPh" data-ta="cityPh" autocomplete="off" style="width:100%;min-height:44px;border:1px solid var(--rim);border-radius:14px;padding:0 12px;background:var(--chipg);font-size:16px">
     <div id="cityResults"></div>
-    <p class="lbl" id="recentLbl" style="margin-top:16px">最近去過</p><div class="chips" id="recent"></div>
+    <p class="lbl" id="recentLbl" style="margin-top:16px" data-t="recent"></p><div class="chips" id="recent"></div>
   </div>
 </div>
 <div class="sheet" id="sheet" hidden>
   <form class="panel lg" id="form">
     <div style="display:flex;justify-content:space-between;align-items:center">
-      <h2 id="formTtl" style="font-size:24px">新增香水</h2>
-      <button type="button" class="btn ghost" id="cancel">取消</button>
+      <h2 id="formTtl" style="font-size:24px"></h2>
+      <button type="button" class="btn ghost" id="cancel" data-t="cancel"></button>
     </div>
     <div class="row2">
-      <label class="f"><span>品牌</span><input name="brand" required autocomplete="off"></label>
-      <label class="f"><span>名稱</span><input name="name" required autocomplete="off"></label>
+      <label class="f"><span data-t="brand"></span><input name="brand" required autocomplete="off"></label>
+      <label class="f"><span data-t="name"></span><input name="name" required autocomplete="off"></label>
     </div>
-    <div class="f"><span>主香調（點輪盤選擇）</span>
+    <div class="f"><span data-t="famL"></span>
       <div class="wheel" id="wheelForm" style="max-width:300px"></div>
       <p id="famPicked" style="text-align:center;margin:4px 0 0;font-weight:500"></p>
     </div>
-    <label class="f"><span>前調</span><input name="top" placeholder="佛手柑, 粉紅胡椒"></label>
-    <label class="f"><span>中調</span><input name="mid" placeholder="玫瑰, 鳶尾"></label>
-    <label class="f"><span>後調</span><input name="base" placeholder="檀香, 麝香"></label>
-    <label class="f"><span>濃度</span><select name="conc"><option>EDC</option><option>EDT</option><option selected>EDP</option><option>Parfum</option><option>Extrait</option></select></label>
-    <div class="f"><span>留香（1 短 – 5 長）</span><div class="dots" id="lon"></div></div>
-    <div class="f"><span>擴散（1 貼膚 – 5 強烈）</span><div class="dots" id="sil"></div></div>
+    <label class="f"><span data-t="top"></span><input name="top" data-tp="topPh"></label>
+    <label class="f"><span data-t="mid"></span><input name="mid" data-tp="midPh"></label>
+    <label class="f"><span data-t="base"></span><input name="base" data-tp="basePh"></label>
+    <label class="f"><span data-t="conc"></span><select name="conc"><option>EDC</option><option>EDT</option><option selected>EDP</option><option>Parfum</option><option>Extrait</option></select></label>
+    <div class="f"><span data-t="lon"></span><div class="dots" id="lon"></div></div>
+    <div class="f"><span data-t="sil"></span><div class="dots" id="sil"></div></div>
     <div style="display:flex;gap:10px;margin-top:18px">
-      <button type="button" class="btn ghost" id="del" hidden>刪除</button>
-      <button class="btn" style="flex:1">儲存</button>
+      <button type="button" class="btn ghost" id="del" hidden data-t="del"></button>
+      <button class="btn" style="flex:1" data-t="save"></button>
     </div>
   </form>
 </div>
@@ -221,6 +222,103 @@ button{cursor:pointer}
 
 <script>
 {
+/* ---------- language ---------- */
+const LANGS=[['en','English'],['zh','繁體中文'],['ja','日本語']];
+let LANG=(()=>{try{return JSON.parse(localStorage.getItem('scent.lang'))||'en'}catch{return 'en'}})();
+const I={
+ en:{done:'Done',loading:'Loading…',local:'Saved on this device',slow:'Connecting slowly…',cloud:'Synced',cloudFail:'Couldn’t load from cloud',place:'Location',changePlace:'Change location',here:'Current location',hereAt:n=>`Current location · ${n}`,
+  wxLoading:'Loading weather…',picking:'Picking for today’s weather…',adjust:'Different plans or outfit?',occL:'Today’s plans',styL:'Outfit style',colL:'Outfit palette',addScent:'＋ Add scent',
+  search:'Search brand, name, notes',add:'＋ Add',settings:'Settings',lang:'Language',backupNote:'Your scents are stored in this phone’s browser. Export a backup before switching phones or clearing browser data.',
+  exp:'Export backup',imp:'Import backup',keyL:'Anthropic API key (optional, enables AI picks; stays on this phone)',keyNote:'Rule-based picks work without it. Create a key at console.anthropic.com and set a monthly spend limit.',
+  cityT:'Choose location',close:'Close',useHere:'Use current location',cityPh:'Search a city, e.g. Taichung, Tokyo, Paris',recent:'Recent',
+  addT:'Add scent',editT:'Edit scent',cancel:'Cancel',brand:'Brand',name:'Name',famL:'Main family (tap the wheel)',top:'Top notes',mid:'Heart notes',base:'Base notes',
+  topPh:'Bergamot, pink pepper',midPh:'Rose, iris',basePh:'Sandalwood, musk',conc:'Concentration',lon:'Longevity (1 short – 5 long)',sil:'Sillage (1 close to skin – 5 strong)',del:'Delete',delSure:'Tap again to delete',save:'Save',
+  emptyToday:'Your shelf is empty. Add a few scents and I’ll pick one for the weather.',goShelf:'Open My Scents',todayPick:'Today’s pick',aiPick:'Claude’s pick',balanced:'Best overall balance',
+  tip:'How to wear: ',alt:'Alternative: ',thinking:'Claude is going through your scents…',aiFail:'AI didn’t respond this time — showing the rule-based pick.',again:'Another one',
+  wheelToday:'Today on the fragrance wheel',topPickC:'Top pick',edit:'Edit',scoreL:'Score',wheelL:'Fragrance wheel',sep:', ',
+  tempFit:(t,f)=>`${t}°C suits ${f}`,humidLight:'Light enough for humid air',rainWood:'Woody and mossy for rain',occFit:x=>`Fits ${x.toLowerCase()}`,styFit:x=>`Matches a ${x.toLowerCase()} look`,colFit:x=>`Goes with ${x.toLowerCase()}`,wornToday:'Already worn today',wornYest:'Worn yesterday',
+  all:'All',nScents:n=>`${n} scent${n===1?'':'s'}`,tapClear:n=>`${n} · tap again to clear`,missing:'Not yet in your collection: ',showing:(n,f)=>`Showing ${n}${f?' · '+f:''}`,
+  emptyShelfT:'Your shelf is empty',emptyShelfB:'Add your scents one by one for better picks.',addFirst:'Add your first',noMatch:'No matching scents',nT:'Top',nM:'Heart',nB:'Base',lonS:'Longevity',silS:'Sillage',lastWorn:'Last worn ',
+  subShelf:n=>`${n} scent${n===1?'':'s'} · tap the wheel to filter`,tapPick:'Tap',mainFam:'main family',needFam:'Pick a main family on the wheel',
+  updated:'Updated',added:'Added to My Scents',saveFail:'Couldn’t save — try again',deleted:'Deleted',delFail:'Couldn’t delete',keySaved:'API key saved',keyRemoved:'API key removed',imported:n=>`Imported ${n}`,badFile:'That file isn’t a valid backup',rate:'AI is busy — try again shortly',badKey:'Invalid API key — check Settings',
+  feels:t=>`Feels ${t}°`,meta:(lo,hi,h,r)=>`${lo}–${hi}° · Humidity ${h}% · Rain ${r}%`,upd:t=>`Updated ${t}`,noteWet:'Humid today — favoring fresh, close-to-skin scents.',noteRain:'Rain likely — woody and mossy scents shine today.',
+  wxFail:'Couldn’t load weather',noGeo:'This browser can’t get your location',noPerm:'Location permission denied',wxHint:'Tap the location above to search a city.',notFound:'No matching place',searchFail:'Search failed — try again later',
+  tod:{dawn:'Dawn',day:'Daytime',dusk:'Dusk',night:'Night'},wd:['Clear','Mostly clear','Partly cloudy','Overcast','Fog','Drizzle','Rain','Snow','Showers','Thunderstorm'],
+  sky:['Sunny','Cloudy','Rainy','Windy'],hum:['Dry','Normal','Humid'],
+  occ:['Work / meetings','Date','Dinner / party','Formal','Outdoors / travel','Workout','Home / relaxing'],
+  sty:['Minimal','Business','Casual','Street','Vintage','Elegant','Sporty'],
+  col:['Monochrome','Earth tones','Navy','White / beige','Pastel','Brights','Burgundy'],
+  fam:['Fruity','Floral','Soft Floral','Floral Amber','Soft Amber','Amber','Woody Amber','Woods','Mossy Woods','Dry Woods','Aromatic','Citrus','Water','Green'],
+  famS:['Fruity','Floral','Soft|Floral','Floral|Amber','Soft|Amber','Amber','Woody|Amber','Woods','Mossy|Woods','Dry|Woods','Aromatic','Citrus','Water','Green'],
+  aiLang:'English',locale:'en-US',geo:'en'},
+ zh:{done:'完成',loading:'載入中…',local:'僅存在本機',slow:'連線較慢…',cloud:'已同步雲端',cloudFail:'雲端讀取失敗',place:'地點',changePlace:'切換地點',here:'目前位置',hereAt:n=>`目前位置 · ${n}`,
+  wxLoading:'讀取天氣中…',picking:'正在依今天的天氣挑選…',adjust:'換個場合或穿搭？',occL:'今天的行程',styL:'穿搭風格',colL:'穿搭色系',addScent:'＋ 新增香水',
+  search:'搜尋品牌、名稱、香材',add:'＋ 新增',settings:'設定',lang:'語言',backupNote:'資料存在這支手機的瀏覽器裡。換手機或清除瀏覽資料前，請先匯出備份。',
+  exp:'匯出備份',imp:'匯入備份',keyL:'Anthropic API key（選填，開啟 AI 推薦；只存在這支手機）',keyNote:'沒填也能用規則推薦。到 console.anthropic.com 建立 key，建議設每月用量上限。',
+  cityT:'選擇地點',close:'關閉',useHere:'使用目前位置',cityPh:'搜尋城市，例如 台中、東京、Paris',recent:'最近去過',
+  addT:'新增香水',editT:'編輯香水',cancel:'取消',brand:'品牌',name:'名稱',famL:'主香調（點輪盤選擇）',top:'前調',mid:'中調',base:'後調',
+  topPh:'佛手柑, 粉紅胡椒',midPh:'玫瑰, 鳶尾',basePh:'檀香, 麝香',conc:'濃度',lon:'留香（1 短 – 5 長）',sil:'擴散（1 貼膚 – 5 強烈）',del:'刪除',delSure:'再按一次確認刪除',save:'儲存',
+  emptyToday:'香水櫃還是空的，先新增幾支，我就能依天氣幫你挑。',goShelf:'打開 My Scents',todayPick:'今日推薦',aiPick:'Claude 的選擇',balanced:'綜合條件最平衡',
+  tip:'噴法：',alt:'備選：',thinking:'Claude 正在比對你的收藏…',aiFail:'AI 這次沒有回應，先顯示規則推薦。',again:'換一支',
+  wheelToday:'香調輪上的今日落點',topPickC:'今日首選',edit:'編輯',scoreL:'分數',wheelL:'香調輪',sep:'、',
+  tempFit:(t,f)=>`${t}°C 正適合${f}`,humidLight:'潮濕天輕盈不悶',rainWood:'雨天木質苔蘚感',occFit:x=>`適合${x}`,styFit:x=>`呼應${x}風格`,colFit:x=>`搭${x}`,wornToday:'今天已噴過',wornYest:'昨天噴過',
+  all:'全部',nScents:n=>`${n} 支香水`,tapClear:n=>`${n} 支 · 再點取消`,missing:'收藏還沒有：',showing:(n,f)=>`顯示 ${n} 支${f?' · '+f:''}`,
+  emptyShelfT:'香水櫃還是空的',emptyShelfB:'把你的香水一支支加進來，推薦才會準。',addFirst:'新增第一支',noMatch:'沒有符合的香水',nT:'前',nM:'中',nB:'後',lonS:'留香',silS:'擴散',lastWorn:'上次噴 ',
+  subShelf:n=>`${n} 支收藏 · 點香調輪篩選`,tapPick:'點選',mainFam:'主香調',needFam:'請在輪盤上選一個主香調',
+  updated:'已更新',added:'已加入 My Scents',saveFail:'儲存失敗，請再試一次',deleted:'已刪除',delFail:'刪除失敗',keySaved:'已儲存 API key',keyRemoved:'已移除 API key',imported:n=>`已匯入 ${n} 支`,badFile:'檔案格式不對',rate:'AI 請求太頻繁，稍後再試',badKey:'API key 無效，請到設定檢查',
+  feels:t=>`體感 ${t}°`,meta:(lo,hi,h,r)=>`${lo}–${hi}° · 濕度 ${h}% · 降雨 ${r}%`,upd:t=>`${t} 更新`,noteWet:'潮濕悶熱，會優先推薦清爽、擴散低的香水。',noteRain:'可能下雨，木質與苔蘚調在雨天表現很好。',
+  wxFail:'天氣讀取失敗',noGeo:'這個瀏覽器無法定位',noPerm:'沒有定位權限',wxHint:'點上方地點，改用城市搜尋。',notFound:'找不到這個地點',searchFail:'搜尋失敗，請稍後再試',
+  tod:{dawn:'清晨',day:'白天',dusk:'傍晚',night:'夜晚'},wd:['晴朗','大致晴朗','多雲','陰天','起霧','毛毛雨','下雨','下雪','陣雨','雷雨'],
+  sky:['晴','陰','雨','風大'],hum:['乾爽','普通','潮濕悶熱'],
+  occ:['上班 / 會議','約會','晚宴 / 派對','正式場合','戶外 / 旅行','運動','居家 / 休閒'],
+  sty:['極簡','商務','休閒','街頭','復古','優雅','運動風'],
+  col:['黑白灰','大地色','海軍藍','白 / 米','粉嫩','亮色','酒紅'],
+  fam:['果香','花香','柔和花香','花香琥珀','柔和琥珀','琥珀','木質琥珀','木質','苔蘚木質','乾木質','芳香馥奇','柑橘','水生','綠意'],
+  famS:['果香','花香','柔花','花琥','柔琥','琥珀','木琥','木質','苔木','乾木','馥奇','柑橘','水生','綠意'],
+  aiLang:'Traditional Chinese as used in Taiwan',locale:'zh-TW',geo:'zh'},
+ ja:{done:'完了',loading:'読み込み中…',local:'この端末に保存',slow:'接続が遅れています…',cloud:'同期済み',cloudFail:'クラウドから読み込めません',place:'場所',changePlace:'場所を変更',here:'現在地',hereAt:n=>`現在地 · ${n}`,
+  wxLoading:'天気を取得中…',picking:'今日の天気に合わせて選んでいます…',adjust:'予定やコーデを変える？',occL:'今日の予定',styL:'コーデのスタイル',colL:'コーデの色',addScent:'＋ 香水を追加',
+  search:'ブランド・名前・香料で検索',add:'＋ 追加',settings:'設定',lang:'言語',backupNote:'データはこの端末のブラウザに保存されています。機種変更やブラウザデータの削除前にバックアップを書き出してください。',
+  exp:'バックアップを書き出す',imp:'バックアップを読み込む',keyL:'Anthropic APIキー（任意・AI提案を有効化・この端末にのみ保存）',keyNote:'なくてもルールで提案できます。console.anthropic.com でキーを作成し、月の利用上限の設定をおすすめします。',
+  cityT:'場所を選ぶ',close:'閉じる',useHere:'現在地を使う',cityPh:'都市を検索（例：台中、東京、Paris）',recent:'最近の場所',
+  addT:'香水を追加',editT:'香水を編集',cancel:'キャンセル',brand:'ブランド',name:'名前',famL:'メインの香調（ホイールをタップ）',top:'トップノート',mid:'ミドルノート',base:'ベースノート',
+  topPh:'ベルガモット、ピンクペッパー',midPh:'ローズ、アイリス',basePh:'サンダルウッド、ムスク',conc:'濃度',lon:'持続性（1 短い – 5 長い）',sil:'拡散性（1 肌寄り – 5 強い）',del:'削除',delSure:'もう一度押して削除',save:'保存',
+  emptyToday:'まだ香水がありません。何本か追加すると、天気に合わせて選びます。',goShelf:'My Scents を開く',todayPick:'今日のおすすめ',aiPick:'Claude のおすすめ',balanced:'総合的にバランスが良い',
+  tip:'つけ方：',alt:'代わりに：',thinking:'Claude がコレクションを確認中…',aiFail:'今回は AI の応答がないため、ルールの提案を表示しています。',again:'別の香水',
+  wheelToday:'香調ホイール上の今日の位置',topPickC:'本日の一押し',edit:'編集',scoreL:'スコア',wheelL:'香調ホイール',sep:'、',
+  tempFit:(t,f)=>`${t}°Cに${f}がぴったり`,humidLight:'湿度が高くても軽やか',rainWood:'雨の日にウッディ・モッシー',occFit:x=>`${x}に合う`,styFit:x=>`${x}スタイルに合う`,colFit:x=>`${x}と好相性`,wornToday:'今日すでにつけた',wornYest:'昨日つけた',
+  all:'すべて',nScents:n=>`${n}本`,tapClear:n=>`${n}本 · もう一度で解除`,missing:'まだない香調：',showing:(n,f)=>`${n}本を表示${f?' · '+f:''}`,
+  emptyShelfT:'まだ香水がありません',emptyShelfB:'香水を1本ずつ追加すると、提案が正確になります。',addFirst:'最初の1本を追加',noMatch:'該当する香水がありません',nT:'トップ',nM:'ミドル',nB:'ベース',lonS:'持続',silS:'拡散',lastWorn:'前回 ',
+  subShelf:n=>`${n}本 · ホイールで絞り込み`,tapPick:'タップ',mainFam:'メイン香調',needFam:'ホイールでメインの香調を選んでください',
+  updated:'更新しました',added:'My Scents に追加しました',saveFail:'保存できませんでした。もう一度お試しください',deleted:'削除しました',delFail:'削除できませんでした',keySaved:'APIキーを保存しました',keyRemoved:'APIキーを削除しました',imported:n=>`${n}本を読み込みました`,badFile:'ファイル形式が正しくありません',rate:'AI へのリクエストが多すぎます。少し待ってから再試行してください',badKey:'APIキーが無効です。設定を確認してください',
+  feels:t=>`体感 ${t}°`,meta:(lo,hi,h,r)=>`${lo}–${hi}° · 湿度 ${h}% · 降水 ${r}%`,upd:t=>`${t} 更新`,noteWet:'蒸し暑いので、軽やかで拡散の控えめな香りを優先します。',noteRain:'雨の予報。ウッディやモッシーな香りが映える日です。',
+  wxFail:'天気を取得できませんでした',noGeo:'このブラウザでは位置情報を取得できません',noPerm:'位置情報の許可がありません',wxHint:'上の場所をタップして都市を検索できます。',notFound:'見つかりませんでした',searchFail:'検索に失敗しました。しばらくしてから再試行してください',
+  tod:{dawn:'早朝',day:'日中',dusk:'夕方',night:'夜'},wd:['快晴','おおむね晴れ','晴れ時々曇り','曇り','霧','霧雨','雨','雪','にわか雨','雷雨'],
+  sky:['晴れ','曇り','雨','強風'],hum:['乾燥','普通','蒸し暑い'],
+  occ:['仕事・会議','デート','ディナー・パーティー','フォーマル','アウトドア・旅行','運動','家でくつろぐ'],
+  sty:['ミニマル','ビジネス','カジュアル','ストリート','ヴィンテージ','エレガント','スポーティ'],
+  col:['モノトーン','アースカラー','ネイビー','白・ベージュ','パステル','ビビッド','ボルドー'],
+  fam:['フルーティ','フローラル','ソフトフローラル','フローラルアンバー','ソフトアンバー','アンバー','ウッディアンバー','ウッディ','モッシーウッズ','ドライウッズ','アロマティック','シトラス','ウォーター','グリーン'],
+  famS:['果実','花','柔花','花琥','柔琥','琥珀','木琥','木','苔','乾木','芳香','柑橘','水','緑'],
+  aiLang:'Japanese',locale:'ja-JP',geo:'ja'}
+};
+const L=k=>I[LANG][k]??I.en[k];
+/* seed notes shown in the current language while the user hasn't edited them */
+const SEEDN={
+ 'clean-warm-cotton':{zh:['柑橘、醛','海洋調、橙花、棉花','麝香、琥珀'],en:['Citrus, aldehydes','Sea notes, orange blossom, cotton','Musk, amber'],ja:['シトラス、アルデヒド','マリン、オレンジブロッサム、コットン','ムスク、アンバー']},
+ 'aux-paradis-citron':{zh:['佛手柑、檸檬、甜橙','黃橘、山雞椒','麝香'],en:['Bergamot, lemon, sweet orange','Mandarin, litsea cubeba','Musk'],ja:['ベルガモット、レモン、スイートオレンジ','マンダリン、リツェアクベバ','ムスク']},
+ 'lelabo-baie-rose-26':{zh:['粉紅胡椒、醛、多香果','玫瑰、丁香、胡椒','雪松、麝香、龍涎酮'],en:['Pink pepper, aldehydes, allspice','Rose, clove, pepper','Cedar, musk, ambroxan'],ja:['ピンクペッパー、アルデヒド、オールスパイス','ローズ、クローブ、ペッパー','シダー、ムスク、アンブロキサン']},
+ 'dior-fahrenheit':{zh:['佛手柑、檸檬、忍冬','紫羅蘭葉、肉豆蔻、雪松','皮革、岩蘭草、零陵香豆'],en:['Bergamot, lemon, honeysuckle','Violet leaf, nutmeg, cedar','Leather, vetiver, tonka bean'],ja:['ベルガモット、レモン、スイカズラ','バイオレットリーフ、ナツメグ、シダー','レザー、ベチバー、トンカビーン']},
+ 'eldo-yosly':{zh:['薄荷、葡萄柚','玫瑰、綠葉','麝香'],en:['Mint, grapefruit','Rose, green leaves','Musk'],ja:['ミント、グレープフルーツ','ローズ、グリーンリーフ','ムスク']},
+ 'burberry-london-men':{zh:['薰衣草、佛手柑、肉桂','皮革、含羞草','菸草、甜沒藥、愈創木'],en:['Lavender, bergamot, cinnamon','Leather, mimosa','Tobacco, opoponax, guaiac wood'],ja:['ラベンダー、ベルガモット、シナモン','レザー、ミモザ','タバコ、オポポナックス、グアイアックウッド']},
+ 'diptyque-philosykos':{zh:['無花果葉','無花果、椰子','雪松、木質調'],en:['Fig leaf','Fig, coconut','Cedar, woody notes'],ja:['イチジクの葉','イチジク、ココナッツ','シダー、ウッディノート']},
+ 'hermes-terre':{zh:['柳橙、葡萄柚','胡椒、天竺葵、燧石','岩蘭草、雪松、廣藿香、安息香'],en:['Orange, grapefruit','Pepper, geranium, flint','Vetiver, cedar, patchouli, benzoin'],ja:['オレンジ、グレープフルーツ','ペッパー、ゼラニウム、フリント','ベチバー、シダー、パチョリ、ベンゾイン']}
+};
+const NK=['top','mid','base'];
+function nt(p,k){const s=SEEDN[p.id],i=NK.indexOf(k);if(s&&LANG!=='zh'&&p[k]===s.zh[i])return s[LANG][i];return p[k]||''}
+const fam=i=>L('fam')[i]??L('fam')[7];
+const joinWhy=a=>a.map((x,i)=>i&&LANG==='en'?x[0].toLowerCase()+x.slice(1):x).join(L('sep'));
+
 const FAM=[
  ['果香','果香','Fruity','#e8705f',26,.35],['花香','花香','Floral','#e2829b',22,.45],['柔和花香','柔花','Soft Floral','#e7aebd',20,.35],
  ['花香琥珀','花琥','Floral Amber','#c45a7a',15,.7],['柔和琥珀','柔琥','Soft Amber','#d9a76a',14,.65],['琥珀','琥珀','Amber','#bd7a2e',10,.9],
@@ -228,20 +326,21 @@ const FAM=[
  ['乾木質','乾木','Dry Woods','#8d7b68',15,.6],['芳香馥奇','馥奇','Aromatic','#6b8f8a',22,.4],['柑橘','柑橘','Citrus','#e2bf35',30,.15],
  ['水生','水生','Water','#58a3c6',30,.15],['綠意','綠意','Green','#6aa857',26,.25]
 ].map(([zh,s,en,c,t,w],i)=>({i,zh,s,en,c,t,w}));
-const SKY=[['sun','晴'],['cloud','陰'],['rain','雨'],['wind','風大']];
-const HUM=[['dry','乾爽'],['norm','普通'],['wet','潮濕悶熱']];
-const OCC=[['work','上班 / 會議',[10,7,2,11,12]],['date','約會',[3,4,1,0]],['evening','晚宴 / 派對',[5,6,3,4]],['formal','正式場合',[7,9,1,10]],['outdoor','戶外 / 旅行',[13,11,12,10]],['sport','運動',[11,12,13]],['home','居家 / 休閒',[2,4,0,13]]];
-const STY=[['minimal','極簡',[12,9,7,2]],['business','商務',[10,7,11]],['casual','休閒',[0,11,13,12]],['street','街頭',[6,10,9]],['vintage','復古',[8,3,5]],['elegant','優雅',[1,2,4,3]],['sporty','運動風',[11,12,13]]];
-const COL=[['mono','黑白灰','#2b2b2b',[9,7,12]],['earth','大地色','#9a7650',[8,7,4]],['navy','海軍藍','#1f3a5f',[12,10,11]],['beige','白 / 米','#e8dfcf',[2,4,11]],['pastel','粉嫩','#f1c6d3',[2,0,1]],['bright','亮色','#f2a20c',[11,0,13]],['burgundy','酒紅','#7b1e33',[5,3,6]]];
+const SKY=[['sun'],['cloud'],['rain'],['wind']];
+const HUM=[['dry'],['norm'],['wet']];
+const OCC=[['work','',[10,7,2,11,12]],['date','',[3,4,1,0]],['evening','',[5,6,3,4]],['formal','',[7,9,1,10]],['outdoor','',[13,11,12,10]],['sport','',[11,12,13]],['home','',[2,4,0,13]]];
+const STY=[['minimal','',[12,9,7,2]],['business','',[10,7,11]],['casual','',[0,11,13,12]],['street','',[6,10,9]],['vintage','',[8,3,5]],['elegant','',[1,2,4,3]],['sporty','',[11,12,13]]];
+const COL=[['mono','','#2b2b2b',[9,7,12]],['earth','','#9a7650',[8,7,4]],['navy','','#1f3a5f',[12,10,11]],['beige','','#e8dfcf',[2,4,11]],['pastel','','#f1c6d3',[2,0,1]],['bright','','#f2a20c',[11,0,13]],['burgundy','','#7b1e33',[5,3,6]]];
 
 const $=s=>document.querySelector(s);
+const lab=(key,arr,v)=>L(key)[Math.max(0,arr.findIndex(x=>x[0]===v))];
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const today=()=>new Date().toLocaleDateString('sv');
 const ls={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch{return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{}}};
 let toastT;function toast(m){let t=$('.toast');if(!t){t=document.createElement('div');t.className='toast';document.body.append(t)}t.textContent=m;t.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>t.hidden=true,2200)}
 
 /* ---------- state ---------- */
-const st=Object.assign({city:'台北',temp:22,sky:'sun',hum:'norm',occ:'work',sty:'minimal',col:'earth'},ls.get('scent.ctx',{}));
+const st=Object.assign({city:'',temp:22,sky:'sun',hum:'norm',occ:'work',sty:'minimal',col:'earth'},ls.get('scent.ctx',{}));
 if(st.day!==new Date().toLocaleDateString('sv')){Object.assign(st,{occ:'work',col:'earth',day:new Date().toLocaleDateString('sv')});try{localStorage.setItem('scent.ctx',JSON.stringify(st))}catch{}}
 let perfumes=[],filterFam=null,lastRank=[],aiHistory=[];
 const saveCtx=()=>ls.set('scent.ctx',st);
@@ -254,14 +353,14 @@ const store={mode:'local',col:null,
    if(!window.claude?.use)throw 0;
    const [db,user]=await Promise.race([Promise.all([claude.use('db'),claude.use('user')]),timer.then(()=>[null,null])]);
    if(db&&user){const id=await user.id();this.col=db.collection('data/users/'+id+'/lists/perfumes');this.mode='cloud';
-    let first=true;const to=setTimeout(()=>{if(first){$('#sync').textContent='連線較慢…'}},10000);
-    this.col.onSnapshot(snap=>{clearTimeout(to);first=false;perfumes=snap.docs.map(d=>({...d.data(),id:d.id}));$('#sync').textContent='已同步雲端';renderAll()},
-     err=>{clearTimeout(to);$('#sync').textContent='雲端讀取失敗';});
+    let first=true;const to=setTimeout(()=>{if(first){$('#sync').textContent=L('slow')}},10000);
+    this.col.onSnapshot(snap=>{clearTimeout(to);first=false;perfumes=snap.docs.map(d=>({...d.data(),id:d.id}));$('#sync').textContent=L('cloud');renderAll()},
+     err=>{clearTimeout(to);$('#sync').textContent=L('cloudFail');});
     return}
   }catch(e){}
   this.mode='local';const saved=ls.get('scent.perfumes',null);perfumes=saved||[];
   if(saved===null){try{const r=await fetch('perfumes.json',{cache:'no-store'});if(r.ok){const j=await r.json();if(Array.isArray(j.perfumes)){perfumes=j.perfumes;ls.set('scent.perfumes',perfumes)}}}catch{}}
- $('#sync').textContent='僅存在本機';renderAll()},
+ $('#sync').textContent=L('local');renderAll()},
  async save(p){if(this.mode==='cloud'){const {id,...data}=p;await this.col.doc(id).set(data)}else{const i=perfumes.findIndex(x=>x.id===p.id);i<0?perfumes.push(p):perfumes[i]=p;ls.set('scent.perfumes',perfumes);renderAll()}},
  async remove(id){if(this.mode==='cloud'){await this.col.doc(id).delete()}else{perfumes=perfumes.filter(x=>x.id!==id);ls.set('scent.perfumes',perfumes);renderAll()}}
 };
@@ -270,22 +369,23 @@ const store={mode:'local',col:null,
 function arc(cx,cy,r0,r1,a0,a1,rc=7){const p=(r,a)=>[cx+r*Math.sin(a),cy-r*Math.cos(a)].map(n=>n.toFixed(2)).join(' ');
  rc=Math.min(rc,(r1-r0)/2.2,r0*(a1-a0)/2.2);const o=rc/r1,i=rc/r0,big=a1-a0>Math.PI?1:0;
  return `M${p(r1-rc,a0)}Q${p(r1,a0)} ${p(r1,a0+o)}A${r1} ${r1} 0 ${big} 1 ${p(r1,a1-o)}Q${p(r1,a1)} ${p(r1-rc,a1)}L${p(r0+rc,a1)}Q${p(r0,a1)} ${p(r0,a1-i)}A${r0} ${r0} 0 ${big} 0 ${p(r0,a0+i)}Q${p(r0,a0)} ${p(r0+rc,a0)}Z`}
+function segLabel(i,x,y){const parts=String(L('famS')[i]).split('|');if(parts.length<2)return esc(parts[0]);return parts.map((t,k)=>`<tspan x="${x.toFixed(1)}" dy="${k?'1.1em':'-0.55em'}">${esc(t)}</tspan>`).join('')}
 function wheel(el,{counts=null,lit=null,ranks={},sel=null,center=['',''],onPick}){
  const C=170,R1=160,R0=78,n=FAM.length,step=2*Math.PI/n,P=(el.id||"w")+"_";
  const segs=FAM.map(f=>{const a0=f.i*step+.016,a1=(f.i+1)*step-.016,am=(a0+a1)/2;
-  const dim=(lit&&!lit.has(f.i))||(sel!==null&&sel!==f.i);const lr=118;
+  const dim=(lit&&!lit.has(f.i))||(sel!==null&&sel!==f.i);const lr=LANG==='en'?112:118;
   const tx=C+lr*Math.sin(am),ty=C-lr*Math.cos(am);const cnt=counts?counts[f.i]:0;
   const br=147,bx=C+br*Math.sin(am),by=C-br*Math.cos(am);
   const dark=['#7a5a42','#5f6d47','#995b36','#bd7a2e','#c45a7a','#6b8f8a','#8d7b68','#58a3c6','#6aa857','#e8705f'].includes(f.c);
-  return `<g class="seg" data-i="${f.i}" style="opacity:${dim?.22:1}" role="button" tabindex="0" aria-label="${f.zh}${counts?' '+cnt+' 支':''}">
+  return `<g class="seg" data-i="${f.i}" style="opacity:${dim?.22:1}" role="button" tabindex="0" aria-label="${esc(fam(f.i))}${counts?' · '+esc(L('nScents')(cnt)):''}">
    <path d="${arc(C,C,R0,R1,a0,a1)}" fill="${f.c}" fill-opacity=".62" filter="url(#${P}s)"/>
    <path d="${arc(C,C,R0,R1,a0,a1)}" fill="url(#${P}g)"/>
    <path d="${arc(C,C,R0+1,R1-1,a0+.004,a1-.004)}" fill="none" stroke="url(#${P}e)" stroke-width="1.3"/>
-   <text x="${tx.toFixed(1)}" y="${ty.toFixed(1)}" text-anchor="middle" dominant-baseline="central" fill="${dark?'#fff':'#2a1f14'}">${f.s}</text>
+   <text x="${tx.toFixed(1)}" y="${ty.toFixed(1)}" text-anchor="middle" dominant-baseline="central" fill="${dark?'#fff':'#2a1f14'}" style="font-size:${LANG==='en'?10.5:13}px">${segLabel(f.i,tx,ty)}</text>
    ${ranks[f.i]?`<circle cx="${bx.toFixed(1)}" cy="${by.toFixed(1)}" r="11" fill="var(--card)" stroke="var(--rose)" stroke-width="2"/><text x="${bx.toFixed(1)}" y="${by.toFixed(1)}" text-anchor="middle" dominant-baseline="central" fill="var(--rose)" style="font-weight:700">${ranks[f.i]}</text>`
     :(counts&&cnt?`<text x="${bx.toFixed(1)}" y="${by.toFixed(1)}" text-anchor="middle" dominant-baseline="central" fill="${dark?'#fff':'#2a1f14'}" style="font-weight:700">${cnt}</text>`:'')}
   </g>`}).join('');
- el.innerHTML=`<svg viewBox="0 0 340 340" aria-label="香調輪"><defs>
+ el.innerHTML=`<svg viewBox="0 0 340 340" aria-label="${esc(L('wheelL'))}"><defs>
   <radialGradient id="${P}g" cx="28%" cy="18%" r="95%"><stop offset="0" stop-color="#fff" stop-opacity=".6"/><stop offset=".45" stop-color="#fff" stop-opacity=".14"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>
   <linearGradient id="${P}e" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".95"/><stop offset="1" stop-color="#fff" stop-opacity=".25"/></linearGradient>
   <filter id="${P}s" x="-30%" y="-30%" width="160%" height="160%"><feDropShadow dx="0" dy="3" stdDeviation="3.5" flood-color="#140c28" flood-opacity=".28"/></filter></defs>${segs}
@@ -296,58 +396,58 @@ function wheel(el,{counts=null,lit=null,ranks={},sel=null,center=['',''],onPick}
 }
 
 /* ---------- chips ---------- */
-function chips(el,items,key,swatch){el.innerHTML=items.map(it=>`<button type="button" class="chip" data-v="${it[0]}" aria-pressed="${st[key]===it[0]}">${swatch?`<i class="dot" style="background:${it[2]};margin:0;box-shadow:0 0 0 1px var(--line)"></i>`:''}${it[1]}</button>`).join('');
+function chips(el,items,key,swatch){el.innerHTML=items.map((it,ix)=>`<button type="button" class="chip" data-v="${it[0]}" aria-pressed="${st[key]===it[0]}">${swatch?`<i class="dot" style="background:${it[2]};margin:0;box-shadow:0 0 0 1px var(--line)"></i>`:''}${esc(L(key)[ix])}</button>`).join('');
  el.onclick=e=>{const b=e.target.closest('.chip');if(!b)return;if(st[key]===b.dataset.v)return;st[key]=b.dataset.v;saveCtx();el.querySelectorAll('.chip').forEach(c=>c.setAttribute('aria-pressed',c===b));if(pfReady)rec()}}
 
 /* ---------- scoring ---------- */
 const near=(list,i)=>list.includes(i)?1:(list.includes((i+1)%14)||list.includes((i+13)%14))?.4:0;
 function score(p){const f=FAM[p.fam]??FAM[7];const T=st.temp;const why=[];let s=0;
- const tf=-Math.abs(f.t-T)/7;s+=tf;if(tf>-.5)why.push(`${T}°C 正適合${f.zh}`);
- if(st.hum==='wet'){s-=f.w*1.2;if(f.w<.3)why.push('潮濕天輕盈不悶')}
+ const tf=-Math.abs(f.t-T)/7;s+=tf;if(tf>-.5)why.push(L('tempFit')(T,fam(f.i)));
+ if(st.hum==='wet'){s-=f.w*1.2;if(f.w<.3)why.push(L('humidLight'))}
  if(st.hum==='dry'&&f.w>.6)s+=.3;
- if(st.sky==='rain'&&[7,8,13].includes(p.fam)){s+=.5;why.push('雨天木質苔蘚感')}
+ if(st.sky==='rain'&&[7,8,13].includes(p.fam)){s+=.5;why.push(L('rainWood'))}
  if(st.sky==='sun'&&T>=25&&[11,12,13].includes(p.fam))s+=.3;
  const o=OCC.find(x=>x[0]===st.occ),y=STY.find(x=>x[0]===st.sty),c=COL.find(x=>x[0]===st.col);
  const ob=near(o[2],p.fam),yb=near(y[2],p.fam),cb=near(c[2],p.fam);
- s+=ob*1.2+yb*.8+cb*.7;if(ob===1)why.push(`適合${o[1]}`);if(yb===1)why.push(`呼應${y[1]}風格`);if(cb===1)why.push(`搭${c[1]}`);
+ s+=ob*1.2+yb*.8+cb*.7;if(ob===1)why.push(L('occFit')(lab('occ',OCC,st.occ)));if(yb===1)why.push(L('styFit')(lab('sty',STY,st.sty)));if(cb===1)why.push(L('colFit')(lab('col',COL,st.col)));
  const sil=+p.sil||3,lon=+p.lon||3;
  if(['work','home','sport'].includes(st.occ)&&sil>3){s-=(sil-3)*.6}
  if(['evening','date'].includes(st.occ))s+=sil*.12;
  if(['work','outdoor','formal'].includes(st.occ))s+=lon*.1;
  if(T>=28&&sil>=4)s-=.4;
- if(p.worn){const d=(new Date(today())-new Date(p.worn))/864e5;if(d<2){s-=.7;why.push(d<1?'今天已噴過':'昨天噴過')}}
+ if(p.worn){const d=(new Date(today())-new Date(p.worn))/864e5;if(d<2){s-=.7;why.push(d<1?L('wornToday'):L('wornYest'))}}
  return {p,s,why}}
 
 /* ---------- today ---------- */
 let pfReady=false,wxSettled=false,aiT;
-function rec(){if(!perfumes.length){lastRank=[];$('#result').innerHTML='<div class="card lg"><p class="why" style="margin:0 0 12px">香水櫃還是空的，先新增幾支，我就能依天氣幫你挑。</p><button class="btn" id="goShelf">去香水櫃</button></div>';$('#goShelf').onclick=()=>switchTab('shelf');return}
+function rec(){if(!perfumes.length){lastRank=[];$('#result').innerHTML=`<div class="card lg"><p class="why" style="margin:0 0 12px">${esc(L('emptyToday'))}</p><button class="btn" id="goShelf">${esc(L('goShelf'))}</button></div>`;$('#goShelf').onclick=()=>switchTab('shelf');return}
  lastRank=perfumes.map(score).sort((a,b)=>b.s-a.s);aiHistory=[];lastAI=null;aiSeq++;renderResult(null,(sampleFn||apiKey())?'thinking':'off');
  clearTimeout(aiT);aiT=setTimeout(()=>askAI(),900)}
 function maybeAuto(){if(pfReady&&wxSettled&&!lastRank.length)rec()}
 setTimeout(()=>{wxSettled=true;maybeAuto()},6000);
 function renderResult(ai,state){const top=lastRank.slice(0,5);if(!top.length){$('#result').innerHTML='';return}
  const max=top[0].s,min=Math.min(...lastRank.map(r=>r.s));const pct=s=>Math.round(15+85*(s-min)/((max-min)||1));
- const pickId=ai?.pick&&perfumes.some(p=>p.id===ai.pick)?ai.pick:top[0].p.id;const pick=perfumes.find(p=>p.id===pickId);const pf=FAM[pick.fam]??FAM[7];
+ const pickId=ai?.pick&&perfumes.some(p=>p.id===ai.pick)?ai.pick:top[0].p.id;const pick=perfumes.find(p=>p.id===pickId);const pf=FAM[pick.fam]??FAM[7],pfn=fam(pf.i);
  const ranks={};top.forEach((r,i)=>{ranks[r.p.fam]??=i+1});
- const ctx=`${st.city||''} ${st.temp}°C ${SKY.find(x=>x[0]===st.sky)[1]} · ${OCC.find(x=>x[0]===st.occ)[1]} · ${STY.find(x=>x[0]===st.sty)[1]} · ${COL.find(x=>x[0]===st.col)[1]}`;
+ const ctx=`${st.city?st.city+' ':''}${st.temp}°C ${lab('sky',SKY,st.sky)} · ${lab('occ',OCC,st.occ)} · ${lab('sty',STY,st.sty)} · ${lab('col',COL,st.col)}`;
  $('#result').innerHTML=`<div class="card lg res ${ai?'ai':''}">
-  <p class="lbl">${ai?'Claude 的選擇':'今日推薦'} · ${esc(ctx)}</p>
-  <div class="brand"><i class="dot" style="background:${pf.c}"></i>${esc(pick.brand)} · ${pf.zh} · ${esc(pick.conc||'')}</div>
-  <h2><button type="button" data-edit="${esc(pick.id)}" aria-label="編輯 ${esc(pick.name)}">${esc(pick.name)}<svg class="pen" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg></button></h2>
-  ${ai?`<p class="why">${esc(ai.reason)}</p>`:`<p class="why">${esc((top[0].why.join('、')||'綜合條件最平衡'))}</p>`}
-  ${ai?.tip?`<p class="why muted" style="font-size:15px">噴法：${esc(ai.tip)}</p>`:''}
-  ${ai?.alt&&perfumes.some(p=>p.id===ai.alt)?`<p class="why muted" style="font-size:15px">備選：${esc(perfumes.find(p=>p.id===ai.alt).name)} — ${esc(ai.altReason||'')}</p>`:''}
-  <div id="aiBox">${state==='thinking'?'<p class="why muted thinking">Claude 正在比對你的收藏…</p>':''}
-   ${state==='off'&&(apiKey()||sampleFn)?'<p class="muted" style="font-size:13px;margin:10px 0 0">AI 這次沒有回應，先顯示規則推薦。</p>':''}
+  <p class="lbl">${esc(ai?L('aiPick'):L('todayPick'))} · ${esc(ctx)}</p>
+  <div class="brand"><i class="dot" style="background:${pf.c}"></i>${esc(pick.brand)} · ${esc(pfn)} · ${esc(pick.conc||'')}</div>
+  <h2><button type="button" data-edit="${esc(pick.id)}" aria-label="${esc(L('edit'))} ${esc(pick.name)}">${esc(pick.name)}<svg class="pen" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg></button></h2>
+  ${ai?`<p class="why">${esc(ai.reason)}</p>`:`<p class="why">${esc((joinWhy(top[0].why)||L('balanced')))}</p>`}
+  ${ai?.tip?`<p class="why muted" style="font-size:15px">${esc(L('tip'))}${esc(ai.tip)}</p>`:''}
+  ${ai?.alt&&perfumes.some(p=>p.id===ai.alt)?`<p class="why muted" style="font-size:15px">${esc(L('alt'))}${esc(perfumes.find(p=>p.id===ai.alt).name)} — ${esc(ai.altReason||'')}</p>`:''}
+  <div id="aiBox">${state==='thinking'?`<p class="why muted thinking">${esc(L('thinking'))}</p>`:''}
+   ${state==='off'&&(apiKey()||sampleFn)?`<p class="muted" style="font-size:13px;margin:10px 0 0">${esc(L('aiFail'))}</p>`:''}
    ${ai?.question?`<p class="why" style="font-weight:500">${esc(ai.question)}</p><div class="chips" id="aiQ" style="margin-top:8px">${(ai.options||[]).slice(0,4).map((o,i)=>`<button type="button" class="chip" data-i="${i}">${esc(o)}</button>`).join('')}</div>`:''}
   </div>
-  ${ai?'<div style="margin-top:12px"><button class="chip" id="again">換一支</button></div>':''}
+  ${ai?`<div style="margin-top:12px"><button class="chip" id="again">${esc(L('again'))}</button></div>`:''}
   <hr class="div">
-  <p class="lbl">香調輪上的今日落點</p><div class="wheel" id="wheelToday"></div>
-  <div style="margin-top:8px">${top.map((r,i)=>`<div class="rank"><b>${i+1}</b><div><button type="button" class="nm" data-edit="${esc(r.p.id)}" style="font-weight:500" aria-label="編輯 ${esc(r.p.name)}">${esc(r.p.name)}<svg class="pen" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg></button><div class="muted" style="font-size:13px"><i class="dot" style="background:${(FAM[r.p.fam]??FAM[7]).c}"></i>${esc(r.p.brand)} · ${esc(r.why.slice(0,2).join('、')||(FAM[r.p.fam]??FAM[7]).zh)}</div></div><div class="bar" aria-label="分數"><span style="width:${pct(r.s)}%"></span></div></div>`).join('')}</div></div>`;
- wheel($('#wheelToday'),{lit:new Set(top.map(r=>r.p.fam)),ranks,center:[pick.name.length>6?pf.zh:pick.name,pf.zh===pick.name?'':'今日首選']});
- if($('#again'))$('#again').onclick=()=>{aiHistory.push({role:'user',content:'我不太想要這支，請從其他候選中換一支，理由要不同。'});askAI(true)};
- if($('#aiQ'))$('#aiQ').onclick=e=>{const b=e.target.closest('.chip');if(!b)return;aiHistory.push({role:'user',content:`回答你的問題「${ai.question}」：${ai.options[+b.dataset.i]}。請據此重新推薦，這次不要再提問。`});askAI(true)};
+  <p class="lbl">${esc(L('wheelToday'))}</p><div class="wheel" id="wheelToday"></div>
+  <div style="margin-top:8px">${top.map((r,i)=>`<div class="rank"><b>${i+1}</b><div><button type="button" class="nm" data-edit="${esc(r.p.id)}" style="font-weight:500" aria-label="${esc(L('edit'))} ${esc(r.p.name)}">${esc(r.p.name)}<svg class="pen" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg></button><div class="muted" style="font-size:13px"><i class="dot" style="background:${(FAM[r.p.fam]??FAM[7]).c}"></i>${esc(r.p.brand)} · ${esc(joinWhy(r.why.slice(0,2))||fam(r.p.fam))}</div></div><div class="bar" aria-label="${esc(L('scoreL'))}"><span style="width:${pct(r.s)}%"></span></div></div>`).join('')}</div></div>`;
+ wheel($('#wheelToday'),{lit:new Set(top.map(r=>r.p.fam)),ranks,center:[pfn,L('topPickC')]});
+ if($('#again'))$('#again').onclick=()=>{aiHistory.push({role:'user',content:'I’d rather not wear this one. Pick a different candidate with a different reason.'});askAI(true)};
+ if($('#aiQ'))$('#aiQ').onclick=e=>{const b=e.target.closest('.chip');if(!b)return;aiHistory.push({role:'user',content:`My answer to “${ai.question}”: ${ai.options[+b.dataset.i]}. Recommend again based on this and do not ask another question.`});askAI(true)};
 }
 let sampleFn=null,busy=false;
 const apiKey=()=>ls.get('scent.key','');
@@ -358,35 +458,35 @@ async function callKey(input){const messages=typeof input==='string'?[{role:'use
 let aiSeq=0;
 async function askAI(cont){if(!sampleFn&&!apiKey()){renderResult(null,'off');return}
  const my=cont?aiSeq:++aiSeq;busy=true;renderResult(cont?lastAI:null,'thinking');
- const cands=lastRank.slice(0,6).map(r=>({id:r.p.id,brand:r.p.brand,name:r.p.name,family:(FAM[r.p.fam]??FAM[7]).zh,top:r.p.top,mid:r.p.mid,base:r.p.base,conc:r.p.conc,longevity:r.p.lon,sillage:r.p.sil,lastWorn:r.p.worn||null,ruleScore:+r.s.toFixed(2),ruleReasons:r.why}));
- const ctx={date:today(),city:st.city,tempC:st.temp,weather:st.wxDesc||'',sky:SKY.find(x=>x[0]===st.sky)[1],humidity:HUM.find(x=>x[0]===st.hum)[1],plan:OCC.find(x=>x[0]===st.occ)[1],style:STY.find(x=>x[0]===st.sty)[1],palette:COL.find(x=>x[0]===st.col)[1]};
- const sys=`你是一位懂香水也懂穿搭的造型師。根據今天的情境，從候選香水中選一支最適合的（只能選候選裡的 id）。候選已依規則評分排序，可參考但不必照排。
-情境：${JSON.stringify(ctx)}
-候選：${JSON.stringify(cands)}
-只回傳 JSON：{"pick":"id","reason":"繁體中文 2-3 句，具體連結天氣、行程、穿搭與香材","tip":"噴法建議一句（噴幾下、噴哪裡）","alt":"另一支 id","altReason":"一句","question":null 或 "一個能明顯改變推薦的問題","options":["2-4 個簡短選項"]}
-只有在資訊不足、答案會明顯改變推薦時才提問；若使用者已回答過問題，question 必須為 null。`;
+ const cands=lastRank.slice(0,6).map(r=>({id:r.p.id,brand:r.p.brand,name:r.p.name,family:I.en.fam[r.p.fam]??'Woods',top:nt(r.p,'top'),mid:nt(r.p,'mid'),base:nt(r.p,'base'),conc:r.p.conc,longevity:r.p.lon,sillage:r.p.sil,lastWorn:r.p.worn||null,ruleScore:+r.s.toFixed(2),ruleReasons:r.why}));
+ const ctx={date:today(),city:st.city,tempC:st.temp,weather:st.wxDesc||'',sky:I.en.sky[SKY.findIndex(x=>x[0]===st.sky)],humidity:I.en.hum[HUM.findIndex(x=>x[0]===st.hum)],plan:I.en.occ[OCC.findIndex(x=>x[0]===st.occ)],style:I.en.sty[STY.findIndex(x=>x[0]===st.sty)],palette:I.en.col[COL.findIndex(x=>x[0]===st.col)]};
+ const sys=`You are a stylist who knows fragrance and fashion. From the candidate perfumes, pick the one that best fits today (only ids from the candidates). Candidates are pre-sorted by a rule score; use it as a hint, not a rule.
+Context: ${JSON.stringify(ctx)}
+Candidates: ${JSON.stringify(cands)}
+Reply with JSON only: {"pick":"id","reason":"2-3 sentences tying weather, plans, outfit and notes together","tip":"one sentence on how to wear it (how many sprays, where)","alt":"another id","altReason":"one sentence","question":null or "one question whose answer would clearly change the pick","options":["2-4 short options"]}
+Write reason, tip, altReason, question and options in ${L('aiLang')}. Ask a question only when information is missing and the answer would clearly change the pick; if the user already answered one, question must be null.`;
  const input=aiHistory.length?[{role:'user',content:sys},{role:'assistant',content:JSON.stringify(lastAI||{})},...aiHistory.slice(-1)]:sys;
  try{let v;if(!sampleFn){v=await callKey(input)}else try{v=await sampleFn.json(input,{modelTier:'default'})}catch(e){if(e&&(e.code==='not_granted'||e.code==='rate_limited'))throw e;const r=await sampleFn(input);v=JSON.parse(r.text.replace(/^[^{]*/,'').replace(/[^}]*$/,''))}
   if(my!==aiSeq)return;lastAI=v;renderResult(v);
- }catch(e){if(my!==aiSeq)return;renderResult(lastAI,e&&e.code==='not_granted'?'off':'off');if(e&&e.code==='rate_limited')toast('AI 請求太頻繁，稍後再試');if(e&&e.code==='bad_key')toast('API key 無效，請到香水櫃的設定檢查')}
+ }catch(e){if(my!==aiSeq)return;renderResult(lastAI,e&&e.code==='not_granted'?'off':'off');if(e&&e.code==='rate_limited')toast(L('rate'));if(e&&e.code==='bad_key')toast(L('badKey'))}
  finally{if(my===aiSeq)busy=false}}
 let lastAI=null;
 
 /* ---------- shelf ---------- */
 function renderShelf(){const counts=Array(14).fill(0);perfumes.forEach(p=>counts[p.fam??7]++);
- const sel=filterFam;const f=sel!==null?FAM[sel]:null;
- wheel($('#wheelShelf'),{counts,sel,center:f?[f.zh,`${counts[sel]} 支 · 再點取消`]:['全部',`${perfumes.length} 支香水`],onPick:i=>{filterFam=filterFam===i?null:i;renderShelf()}});
- const missing=FAM.filter(x=>!counts[x.i]).map(x=>x.zh);
- $('#legend').innerHTML=perfumes.length&&missing.length?`<span>收藏還沒有：${missing.join('、')}</span>`:'';
+ const sel=filterFam;const f=sel!==null?FAM[sel]:null,fn=f?fam(f.i):'';
+ wheel($('#wheelShelf'),{counts,sel,center:f?[fn,L('tapClear')(counts[sel])]:[L('all'),L('nScents')(perfumes.length)],onPick:i=>{filterFam=filterFam===i?null:i;renderShelf()}});
+ const missing=FAM.filter(x=>!counts[x.i]).map(x=>fam(x.i));
+ $('#legend').innerHTML=perfumes.length&&missing.length?`<span>${esc(L('missing')+missing.join(L('sep')))}</span>`:'';
  const q=$('#q').value.trim().toLowerCase();
- const rows=perfumes.filter(p=>(sel===null||p.fam===sel)&&(!q||[p.brand,p.name,p.top,p.mid,p.base].join(' ').toLowerCase().includes(q))).sort((a,b)=>(a.fam-b.fam)||String(a.brand).localeCompare(b.brand));
- $('#filterNote').textContent=sel!==null||q?`顯示 ${rows.length} 支${f?' · '+f.zh:''}`:'';
- $('#list').innerHTML=!perfumes.length?`<div class="empty lg"><p style="font:700 20px 'Cormorant Garamond','Noto Serif TC',serif;color:var(--ink);margin:0 0 6px">香水櫃還是空的</p><p style="margin:0 0 16px">把你的香水一支支加進來，推薦才會準。</p><button class="btn" id="add2">新增第一支</button></div>`
+ const rows=perfumes.filter(p=>(sel===null||p.fam===sel)&&(!q||[p.brand,p.name,p.top,p.mid,p.base,nt(p,'top'),nt(p,'mid'),nt(p,'base')].join(' ').toLowerCase().includes(q))).sort((a,b)=>(a.fam-b.fam)||String(a.brand).localeCompare(b.brand));
+ $('#filterNote').textContent=sel!==null||q?L('showing')(rows.length,fn):'';
+ $('#list').innerHTML=!perfumes.length?`<div class="empty lg"><p style="font:700 20px 'Cormorant Garamond','Noto Serif TC',serif;color:var(--ink);margin:0 0 6px">${esc(L('emptyShelfT'))}</p><p style="margin:0 0 16px">${esc(L('emptyShelfB'))}</p><button class="btn" id="add2">${esc(L('addFirst'))}</button></div>`
   :rows.length?rows.map(p=>{const fm=FAM[p.fam]??FAM[7];return `<div class="pf lg"><div class="sw" style="background:${fm.c}"></div><div>
-   <div class="meta">${esc(p.brand)} · ${fm.zh} · ${esc(p.conc||'')}</div><h3>${esc(p.name)}</h3>
-   ${p.top||p.mid||p.base?`<div class="notes">${[['前',p.top],['中',p.mid],['後',p.base]].filter(x=>x[1]).map(x=>`<span class="muted">${x[0]}</span> ${esc(x[1])}`).join('　')}</div>`:''}
-   <div class="meta">留香 ${'●'.repeat(+p.lon||3)}${'○'.repeat(5-(+p.lon||3))}　擴散 ${'●'.repeat(+p.sil||3)}${'○'.repeat(5-(+p.sil||3))}${p.worn?'　上次噴 '+esc(p.worn.slice(5)):''}</div>
-   </div><button type="button" data-edit="${esc(p.id)}" aria-label="編輯 ${esc(p.name)}">編輯</button></div>`}).join(''):'<div class="empty lg">沒有符合的香水</div>';
+   <div class="meta">${esc(p.brand)} · ${esc(fam(fm.i))} · ${esc(p.conc||'')}</div><h3>${esc(p.name)}</h3>
+   ${p.top||p.mid||p.base?`<div class="notes">${[[L('nT'),nt(p,'top')],[L('nM'),nt(p,'mid')],[L('nB'),nt(p,'base')]].filter(x=>x[1]).map(x=>`<span class="muted">${x[0]}</span> ${esc(x[1])}`).join('　')}</div>`:''}
+   <div class="meta">${esc(L('lonS'))} ${'●'.repeat(+p.lon||3)}${'○'.repeat(5-(+p.lon||3))}　${esc(L('silS'))} ${'●'.repeat(+p.sil||3)}${'○'.repeat(5-(+p.sil||3))}${p.worn?'　'+esc(L('lastWorn'))+esc(p.worn.slice(5)):''}</div>
+   </div><button type="button" data-edit="${esc(p.id)}" aria-label="${esc(L('edit'))} ${esc(p.name)}">${esc(L('edit'))}</button></div>`}).join(''):`<div class="empty lg">${esc(L('noMatch'))}</div>`;
  if($('#add2'))$('#add2').onclick=()=>openForm();
 }
 $('#list').addEventListener('click',e=>{const b=e.target.closest('[data-edit]');if(b)openForm(perfumes.find(p=>p.id===b.dataset.edit))});
@@ -396,25 +496,25 @@ $('#addBtn').onclick=()=>openForm();
 /* ---------- form ---------- */
 let editing=null,fFam=null,fLon=3,fSil=3;
 function dots(el,get,set){el.innerHTML=[1,2,3,4,5].map(n=>`<button type="button" data-n="${n}" aria-pressed="${get()===n}">${n}</button>`).join('');el.onclick=e=>{const b=e.target.closest('button');if(!b)return;set(+b.dataset.n);dots(el,get,set)}}
-function drawFormWheel(){wheel($('#wheelForm'),{sel:fFam,center:fFam!==null?[FAM[fFam].zh,FAM[fFam].en]:['點選','主香調'],onPick:i=>{fFam=i;drawFormWheel()}});$('#famPicked').textContent=''}
-function openForm(p){editing=p||null;const fm=$('#form');fm.reset();$('#formTtl').textContent=p?'編輯香水':'新增香水';$('#del').hidden=!p;
- if(p){['brand','name','top','mid','base','conc'].forEach(k=>fm.elements[k].value=p[k]||'')}
+function drawFormWheel(){wheel($('#wheelForm'),{sel:fFam,center:fFam!==null?[fam(fFam),LANG==='en'?'':I.en.fam[fFam]]:[L('tapPick'),L('mainFam')],onPick:i=>{fFam=i;drawFormWheel()}});$('#famPicked').textContent=''}
+function openForm(p){editing=p||null;const fm=$('#form');fm.reset();$('#formTtl').textContent=p?L('editT'):L('addT');$('#del').hidden=!p;
+ if(p){['brand','name','conc'].forEach(k=>fm.elements[k].value=p[k]||'');NK.forEach(k=>fm.elements[k].value=nt(p,k))}
  fFam=p?p.fam:null;fLon=p?+p.lon||3:3;fSil=p?+p.sil||3:3;drawFormWheel();
  dots($('#lon'),()=>fLon,n=>fLon=n);dots($('#sil'),()=>fSil,n=>fSil=n);$('#sheet').hidden=false;setTimeout(()=>fm.elements.brand.focus(),50)}
 const closeForm=()=>{$('#sheet').hidden=true};
 $('#cancel').onclick=closeForm;$('#sheet').addEventListener('click',e=>{if(e.target.id==='sheet')closeForm()});
-$('#form').addEventListener('submit',async e=>{e.preventDefault();if(fFam===null){$('#famPicked').textContent='請在輪盤上選一個主香調';return}
+$('#form').addEventListener('submit',async e=>{e.preventDefault();if(fFam===null){$('#famPicked').textContent=L('needFam');return}
  const fm=e.target;const g=k=>fm.elements[k].value.trim();
  const p={...(editing||{}),id:editing?.id||('p'+Date.now().toString(36)+Math.random().toString(36).slice(2,6)),brand:g('brand'),name:g('name'),fam:fFam,top:g('top'),mid:g('mid'),base:g('base'),conc:g('conc'),lon:fLon,sil:fSil,added:editing?.added||today()};
- try{await store.save(p);closeForm();toast(editing?'已更新':'已加入香水櫃')}catch(err){toast('儲存失敗，請再試一次')}});
-$('#del').onclick=async()=>{if(!editing)return;const b=$('#del');if(b.dataset.armed!=='1'){b.dataset.armed='1';b.textContent='再按一次確認刪除';return}
- b.dataset.armed='';b.textContent='刪除';try{await store.remove(editing.id);closeForm();toast('已刪除')}catch{toast('刪除失敗')}};
+ try{await store.save(p);closeForm();toast(editing?L('updated'):L('added'))}catch(err){toast(L('saveFail'))}});
+$('#del').onclick=async()=>{if(!editing)return;const b=$('#del');if(b.dataset.armed!=='1'){b.dataset.armed='1';b.textContent=L('delSure');return}
+ b.dataset.armed='';b.textContent=L('del');try{await store.remove(editing.id);closeForm();toast(L('deleted'))}catch{toast(L('delFail'))}};
 
 /* ---------- tabs & init ---------- */
 let curTab='today';const tabY={today:0,shelf:0};
 function switchTab(t,fromHash,anim){if(t===curTab)return;tabY[curTab]=scrollY;curTab=t;
  document.body.classList.toggle("today",t==="today");$("header.top").hidden=t==="today";['today','shelf'].forEach(x=>{$('#v-'+x).hidden=x!==t});
- $('#ttl').textContent=t==='today'?'Scented':'我的香水櫃';renderSub();window.scrollTo(0,t==='shelf'?0:tabY[t]);
+ $('#ttl').textContent=t==='today'?'Scented':'My Scents';renderSub();window.scrollTo(0,t==='shelf'?0:tabY[t]);
  const m=$('main');m.classList.remove('slide-u','slide-l','slide-r');const an=anim||(t==='shelf'?'slide-u':'');if(an){void m.offsetWidth;m.classList.add(an)}dispatchEvent(new Event('scroll'));
  if(!fromHash){if(t==='shelf')history.pushState(null,'','#shelf');else if(location.hash==='#shelf')history.back()}}
 $('main').addEventListener('animationend',()=>$('main').classList.remove('slide-u','slide-l','slide-r'));
@@ -428,7 +528,7 @@ $('main').addEventListener('animationend',()=>$('main').classList.remove('slide-
  addEventListener('touchend',()=>{if(lock!=='h')return;lock=null;m.style.transition='transform .25s,opacity .25s';m.style.transform='';m.style.opacity='';setTimeout(()=>{m.style.transition=''},260);
   if(dx<-70&&curTab==='today'){m.style.transition='';switchTab('shelf',false,'slide-l')}else if(dx>70&&curTab==='shelf'){m.style.transition='';switchTab('today',false,'slide-r')}});}
 addEventListener('popstate',()=>{switchTab(location.hash==='#shelf'?'shelf':'today',true)});
-$('#brandBtn').onclick=()=>switchTab('shelf');$('#closeShelf').onclick=()=>switchTab('today');$('#footShelf').onclick=()=>switchTab('shelf');$('#footAdd').onclick=()=>openForm();
+$('#closeShelf').onclick=()=>switchTab('today');$('#footShelf').onclick=()=>switchTab('shelf');$('#footAdd').onclick=()=>openForm();
 $('#result').addEventListener('click',e=>{const b=e.target.closest('[data-edit]');if(b){const p=perfumes.find(x=>x.id===b.dataset.edit);if(p)openForm(p)}});
 $('header.top').hidden=true;document.body.classList.add('today');
 {const big=$('.heroBottom'),topR=$('.heroTop'),mini=$('#mini');let q=false;
@@ -436,13 +536,23 @@ $('header.top').hidden=true;document.body.classList.add('today');
   big.style.opacity=1-p*1.1;big.style.transform=`translateY(${-p*24}px) scale(${1-p*.18})`;topR.style.opacity=1-p*1.6;
   const on=p>.8;mini.classList.toggle('on',on);mini.setAttribute('aria-hidden',!on);$('#miniPlace').tabIndex=on?0:-1};
  addEventListener('scroll',()=>{if(!q){q=true;requestAnimationFrame(upd)}},{passive:true});addEventListener('resize',upd);
- const sync=()=>{$('#miniT').textContent=$('#wxTemp').textContent;$('#miniD').textContent=$('#wxDesc').textContent;$('#miniM').textContent=$('#wxMeta').textContent;$('#miniPlace').textContent=($('#placeName').textContent||'地點')+' ▾'};
+ const sync=()=>{$('#miniT').textContent=$('#wxTemp').textContent;$('#miniD').textContent=$('#wxDesc').textContent;$('#miniM').textContent=$('#wxMeta').textContent;$('#miniPlace').textContent=($('#placeName').textContent||L('place'))+' ▾'};
  new MutationObserver(sync).observe($('#hero'),{subtree:true,childList:true,characterData:true});sync();
  $('#miniPlace').onclick=()=>openCity();}
-function renderSub(){const d=new Date();$('#sub').textContent=$('#v-today').hidden?`${perfumes.length} 支收藏 · 點香調輪篩選`:`${d.getMonth()+1} 月 ${d.getDate()} 日 · 選好行程和穿搭，我來配香`}
-function renderAll(){renderShelf();renderSub();$('#footN').textContent=`管理收藏（${perfumes.length}）`;$('#pillN').textContent=`香水櫃 ${perfumes.length}`;const had=lastRank.length;pfReady=true;maybeAuto();if(had){const keep=lastAI;lastRank=perfumes.map(score).sort((a,b)=>b.s-a.s);if($('#result').innerHTML&&!busy)renderResult(keep)}}
+function renderSub(){$('#sub').textContent=L('subShelf')(perfumes.length)}
+function renderAll(){renderShelf();renderSub();$('#footN').textContent=`My Scents (${perfumes.length})`;const had=lastRank.length;pfReady=true;maybeAuto();if(had){const keep=lastAI;lastRank=perfumes.map(score).sort((a,b)=>b.s-a.s);if($('#result').innerHTML&&!busy)renderResult(keep)}}
 
-chips($('#occ'),OCC,'occ');chips($('#sty'),STY,'sty');chips($('#col'),COL,'col',true);
+function drawChips(){chips($('#occ'),OCC,'occ');chips($('#sty'),STY,'sty');chips($('#col'),COL,'col',true)}
+function applyLang(){document.documentElement.lang=LANG==='zh'?'zh-Hant':LANG;
+ document.querySelectorAll('[data-t]').forEach(e=>e.textContent=L(e.dataset.t));
+ document.querySelectorAll('[data-tp]').forEach(e=>e.placeholder=L(e.dataset.tp));
+ document.querySelectorAll('[data-ta]').forEach(e=>e.setAttribute('aria-label',L(e.dataset.ta)));
+ $('#langChips').innerHTML=LANGS.map(([k,n])=>`<button type="button" class="chip" data-v="${k}" aria-pressed="${LANG===k}">${n}</button>`).join('');
+ if(!$('#sync').textContent)$('#sync').textContent=L('loading');drawChips()}
+$('#langChips').onclick=e=>{const b=e.target.closest('.chip');if(!b||b.dataset.v===LANG)return;LANG=b.dataset.v;ls.set('scent.lang',LANG);
+ $('#sync').textContent=store.mode==='cloud'?L('cloud'):L('local');applyLang();showPlace();renderWx();repaint();renderAll();if(lastRank.length)rec();
+ if(curTab==='shelf')$('#ttl').textContent='My Scents'};
+applyLang();
 /* ---------- impressionist sky painter ---------- */
 const PAL={
  dawn:{sky:['#7d90c2','#e6b4b2','#f7d6a8'],sun:'#fff1c9',cloud:'#f8d8d0',trees:'#5b6784',water:['#e7bfa9','#6a7cab'],sunAt:[.24,.62]},
@@ -500,24 +610,25 @@ function paintSky(cv,kind,tod,wind){
 }
 
 /* ---------- live weather ---------- */
-const WDESC=c=>c>=95?'雷雨':c>=80?'陣雨':c>=71?'下雪':c>=61?'下雨':c>=51?'毛毛雨':c>=45?'起霧':c===3?'陰天':c===2?'多雲':c===1?'大致晴朗':'晴朗';
+const WI=c=>c>=95?9:c>=80?8:c>=71?7:c>=61?6:c>=51?5:c>=45?4:c===3?3:c===2?2:c===1?1:0;const WDESC=c=>L('wd')[WI(c)];let lastWx=null;
 let wxOk=false;
 const places=()=>ls.get('scent.places',[]);
-function showPlace(){$('#placeName').textContent=st.place?st.place.name:(st.hereName?`目前位置 · ${st.hereName}`:'目前位置')}
+function showPlace(){$('#placeName').textContent=st.place?st.place.name:(st.hereName?L('hereAt')(st.hereName):L('here'))}
 async function fetchWeather(la,lo){
  const w=await (await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${la}&longitude=${lo}&current=temperature_2m,apparent_temperature,relative_humidity_2m,weather_code,wind_speed_10m&daily=temperature_2m_max,temperature_2m_min,precipitation_probability_max,sunrise,sunset&timezone=auto&forecast_days=1`)).json();
+ lastWx=w;renderWx();wxOk=true;wxAt=Date.now();saveCtx();wxSettled=true;if(pfReady)rec()}
+function renderWx(){const w=lastWx;if(!w)return;
  const c=w.current,d=w.daily;const t=Math.round(c.apparent_temperature??c.temperature_2m);const rainP=d.precipitation_probability_max?.[0]??0;
  st.temp=t;st.sky=(c.weather_code>=51||rainP>=60)?'rain':c.wind_speed_10m>=30?'wind':c.weather_code>=2?'cloud':'sun';
  st.hum=c.relative_humidity_2m>=78?'wet':c.relative_humidity_2m<=50?'dry':'norm';
- st.wxDesc=`${WDESC(c.weather_code)}，氣溫 ${Math.round(c.temperature_2m)}°C，體感 ${t}°C，濕度 ${c.relative_humidity_2m}%，降雨機率 ${rainP}%，風速 ${Math.round(c.wind_speed_10m)} km/h`;
+ st.wxDesc=`${I.en.wd[WI(c.weather_code)]}, ${Math.round(c.temperature_2m)}°C, feels ${t}°C, humidity ${c.relative_humidity_2m}%, rain chance ${rainP}%, wind ${Math.round(c.wind_speed_10m)} km/h`;
  $('#wxTemp').textContent=Math.round(c.temperature_2m)+'°';
- $('#wxDesc').textContent=`${WDESC(c.weather_code)} · 體感 ${t}°`;
- $('#wxMeta').textContent=`${Math.round(d.temperature_2m_min[0])}–${Math.round(d.temperature_2m_max[0])}° · 濕度 ${c.relative_humidity_2m}% · 降雨 ${rainP}%`;
- $('#wxTime').textContent=new Date().toLocaleTimeString('zh-TW',{hour:'2-digit',minute:'2-digit'})+' 更新';
+ $('#wxDesc').textContent=`${WDESC(c.weather_code)} · ${L('feels')(t)}`;
+ $('#wxMeta').textContent=L('meta')(Math.round(d.temperature_2m_min[0]),Math.round(d.temperature_2m_max[0]),c.relative_humidity_2m,rainP);
+ $('#wxTime').textContent=L('upd')(new Date(wxAt||Date.now()).toLocaleTimeString(L('locale'),{hour:'2-digit',minute:'2-digit'}));
  const mm=s=>{const [h,m]=String(s).slice(11,16).split(':');return +h*60+ +m};const now=mm(c.time),sr=mm(d.sunrise[0]),ss=mm(d.sunset[0]);
  st.tod=now<sr-45||now>ss+60?'night':now<sr+100?'dawn':now>ss-80?'dusk':'day';st.wk=wkind(c.weather_code);st.windy=c.wind_speed_10m>=25;repaint();
- $('#wxNote').textContent=st.hum==='wet'?'潮濕悶熱，會優先推薦清爽、擴散低的香水。':st.sky==='rain'?'可能下雨，木質與苔蘚調在雨天表現很好。':'';
- wxOk=true;wxAt=Date.now();saveCtx();wxSettled=true;if(pfReady)rec()}
+ $('#wxNote').textContent=st.hum==='wet'?L('noteWet'):st.sky==='rain'?L('noteRain'):'';}
 /* ---------- public-domain masterpieces from Wikimedia Commons ---------- */
 const ART=[
  ['Monet_-_Impression,_Sunrise.jpg','Impression, soleil levant','Claude Monet','1872','dawn','clear partly overcast fog','38%','5/59','#c4542a'],
@@ -557,20 +668,20 @@ function tryArt(order,n,key){if(n>=order.length||artKey!==key)return;const a=ord
  const pre=new Image();pre.onload=()=>{if(artKey!==key)return;img.src=pre.src;tintFrom(a);setAccent(a.c);img.style.objectPosition=a.pos+' 50%';img.classList.add('on');
   const cr=$('#artCredit');cr.replaceChildren();const ti=document.createElement('i');ti.textContent=a.t;cr.append(a.a+', ',ti,a.y?', '+a.y:'');cr.href='https://commons.wikimedia.org/wiki/File:'+encodeURIComponent(a.f)};
  pre.onerror=()=>tryArt(order,n+1,key);pre.src='https://commons.wikimedia.org/wiki/Special:FilePath/'+encodeURIComponent(a.f)+'?width=1920'}
-const TODL={dawn:'清晨',day:'白天',dusk:'傍晚',night:'夜晚'};
+
 function localTod(){const h=new Date().getHours();return h<5||h>=19?'night':h<8?'dawn':h<17?'day':'dusk'}
-function repaint(){const tod=st.tod||localTod();$('#wxTod').textContent=TODL[tod]+(st.place?' · '+st.place.name:'');paintSky($('#skyCv'),st.wk||'partly',tod,!!st.windy);if(!$('#art').classList.contains('on'))topTint($('#skyCv'));pickArt(st.wk||'partly',tod,!!st.windy)}
+function repaint(){const tod=st.tod||localTod();$('#wxTod').textContent=L('tod')[tod]+(st.place?' · '+st.place.name:'');paintSky($('#skyCv'),st.wk||'partly',tod,!!st.windy);if(!$('#art').classList.contains('on'))topTint($('#skyCv'));pickArt(st.wk||'partly',tod,!!st.windy)}
 let lastW=0;new ResizeObserver(()=>{const w=$('#skyCv').clientWidth;if(w&&w!==lastW){lastW=w;repaint()}}).observe($('#skyCv'));
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&Date.now()-wxAt>15*60e3)loadWeather()});
 let wxAt=0;
-function wxFail(msg){wxOk=false;wxSettled=true;setTimeout(maybeAuto);$('#wxDesc').textContent=msg;$('#wxMeta').textContent='';$('#wxTemp').textContent='--°';$('#wxNote').textContent='點上方地點，改用城市搜尋。'}
-function loadWeather(){showPlace();$('#wxDesc').textContent='讀取天氣中…';
- if(st.place){fetchWeather(st.place.lat,st.place.lon).catch(()=>wxFail('天氣讀取失敗'));return}
- if(!navigator.geolocation){wxFail('這個瀏覽器無法定位');return}
+function wxFail(msg){wxOk=false;wxSettled=true;setTimeout(maybeAuto);$('#wxDesc').textContent=msg;$('#wxMeta').textContent='';$('#wxTemp').textContent='--°';$('#wxNote').textContent=L('wxHint')}
+function loadWeather(){showPlace();$('#wxDesc').textContent=L('wxLoading');
+ if(st.place){fetchWeather(st.place.lat,st.place.lon).catch(()=>wxFail(L('wxFail')));return}
+ if(!navigator.geolocation){wxFail(L('noGeo'));return}
  navigator.geolocation.getCurrentPosition(async pos=>{const {latitude:la,longitude:lo}=pos.coords;
-  try{await fetchWeather(la,lo)}catch{wxFail('天氣讀取失敗');return}
-  try{const g=await (await fetch(`https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=${la}&longitude=${lo}&localityLanguage=zh-Hant`)).json();const name=g.city||g.locality||g.principalSubdivision;if(name){st.hereName=name;st.city=name;saveCtx();showPlace()}}catch{}
- },()=>wxFail('沒有定位權限'),{timeout:10000,maximumAge:6e5})}
+  try{await fetchWeather(la,lo)}catch{wxFail(L('wxFail'));return}
+  try{const g=await (await fetch(`https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=${la}&longitude=${lo}&localityLanguage=${LANG==='zh'?'zh-Hant':LANG}`)).json();const name=g.city||g.locality||g.principalSubdivision;if(name){st.hereName=name;st.city=name;saveCtx();showPlace()}}catch{}
+ },()=>wxFail(L('noPerm')),{timeout:10000,maximumAge:6e5})}
 /* city picker */
 function openCity(){$('#citySheet').hidden=false;$('#citySearch').value='';$('#cityResults').innerHTML='';renderRecent();setTimeout(()=>$('#citySearch').focus(),50)}
 const closeCity=()=>{$('#citySheet').hidden=true};
@@ -578,9 +689,9 @@ function renderRecent(){const p=places();$('#recentLbl').hidden=!p.length;$('#re
 function pickPlace(p){st.place=p;st.city=p?p.name:(st.hereName||'');if(p){const list=[p,...places().filter(x=>x.name!==p.name||x.admin!==p.admin)].slice(0,6);ls.set('scent.places',list)}saveCtx();closeCity();loadWeather()}
 let found=[],qT;
 $('#citySearch').addEventListener('input',e=>{clearTimeout(qT);const q=e.target.value.trim();if(!q){$('#cityResults').innerHTML='';return}
- qT=setTimeout(async()=>{try{const r=await (await fetch(`https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(q)}&count=6&language=zh&format=json`)).json();
-  found=(r.results||[]).map(x=>({name:String(x.name),admin:[x.admin1,x.country].filter(Boolean).join('，'),lat:+x.latitude,lon:+x.longitude}));
-  $('#cityResults').innerHTML=found.length?found.map((x,i)=>`<button type="button" class="rank" data-i="${i}" style="width:100%;background:none;border-left:0;border-right:0;border-bottom:0;text-align:left;grid-template-columns:minmax(0,1fr);min-height:52px"><div><div style="font-weight:500">${esc(x.name)}</div><div class="muted" style="font-size:13px">${esc(x.admin)}</div></div></button>`).join(''):'<p class="muted">找不到這個地點</p>'}catch{$('#cityResults').innerHTML='<p class="muted">搜尋失敗，請稍後再試</p>'}},350)});
+ qT=setTimeout(async()=>{try{const r=await (await fetch(`https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(q)}&count=6&language=${L('geo')}&format=json`)).json();
+  found=(r.results||[]).map(x=>({name:String(x.name),admin:[x.admin1,x.country].filter(Boolean).join(', '),lat:+x.latitude,lon:+x.longitude}));
+  $('#cityResults').innerHTML=found.length?found.map((x,i)=>`<button type="button" class="rank" data-i="${i}" style="width:100%;background:none;border-left:0;border-right:0;border-bottom:0;text-align:left;grid-template-columns:minmax(0,1fr);min-height:52px"><div><div style="font-weight:500">${esc(x.name)}</div><div class="muted" style="font-size:13px">${esc(x.admin)}</div></div></button>`).join(''):`<p class="muted">${esc(L('notFound'))}</p>`}catch{$('#cityResults').innerHTML=`<p class="muted">${esc(L('searchFail'))}</p>`}},350)});
 $('#cityResults').onclick=e=>{const b=e.target.closest('[data-i]');if(b)pickPlace(found[+b.dataset.i])};
 $('#recent').onclick=e=>{const b=e.target.closest('[data-i]');if(b)pickPlace(places()[+b.dataset.i])};
 $('#useHere').onclick=()=>pickPlace(null);
@@ -589,11 +700,11 @@ $('#citySheet').addEventListener('click',e=>{if(e.target.id==='citySheet')closeC
 loadWeather();
 /* ---------- backup & key ---------- */
 $('#apiKey').value=apiKey();
-$('#apiKey').addEventListener('change',e=>{ls.set('scent.key',e.target.value.trim());toast(e.target.value.trim()?'已儲存 API key':'已移除 API key')});
-$('#exp').onclick=()=>{const blob=new Blob([JSON.stringify({app:'scent',v:1,date:today(),perfumes},null,1)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=`香水櫃備份-${today()}.json`;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),1000)};
+$('#apiKey').addEventListener('change',e=>{ls.set('scent.key',e.target.value.trim());toast(e.target.value.trim()?L('keySaved'):L('keyRemoved'))});
+$('#exp').onclick=()=>{const blob=new Blob([JSON.stringify({app:'scent',v:1,date:today(),perfumes},null,1)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=`scented-backup-${today()}.json`;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),1000)};
 $('#imp').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const j=JSON.parse(await f.text());const arr=Array.isArray(j)?j:j.perfumes;if(!Array.isArray(arr))throw 0;
  let n=0;for(const p of arr){if(p&&p.id&&p.name&&Number.isInteger(+p.fam)){await store.save({id:String(p.id),brand:String(p.brand||''),name:String(p.name),fam:+p.fam,top:String(p.top||''),mid:String(p.mid||''),base:String(p.base||''),conc:String(p.conc||''),lon:+p.lon||3,sil:+p.sil||3,worn:p.worn?String(p.worn):'',added:String(p.added||today())});n++}}
- toast(`已匯入 ${n} 支`)}catch{toast('檔案格式不對')}e.target.value=''};
+ toast(L('imported')(n))}catch{toast(L('badFile'))}e.target.value=''};
 $('#legend').innerHTML='';renderAll();
 store.init();
 if(window.claude?.use)claude.use('sample').then(s=>{sampleFn=s}).catch(()=>{});

@@ -1,5 +1,7 @@
 # Scented
 
+English / 繁體中文 / 日本語 — change the language in My Scents → Settings.
+
 手機用的香水推薦網頁 App：管理香水收藏、看香調輪分佈，依據即時天氣、行程、穿搭風格與色系推薦當天要噴的香水。
 
 - 天氣：瀏覽器定位＋[Open-Meteo](https://open-meteo.com)（免金鑰），可搜尋切換到其他城市
