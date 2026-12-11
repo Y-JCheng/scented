@@ -89,7 +89,19 @@ button{cursor:pointer}
 .bigT{font:700 clamp(88px,30vw,132px)/.95 "Cormorant Garamond","Noto Serif TC",serif;letter-spacing:-.03em}
 .heroDesc{font:700 24px "Cormorant Garamond","Noto Serif TC",serif;margin-top:6px}
 .heroSmall{font-size:15px;opacity:.95}
-.hero + #result > .card:first-child{position:relative;z-index:2;margin-top:-28px}
+.hero + #resCard{position:relative;z-index:2;margin-top:-28px}
+.ctxRow{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:2px 0 6px}.ctxRow + .hs,.ctxRow + .sws{margin-bottom:14px}
+.ctxL{font-size:13px;color:var(--mute)}
+.tok{min-height:40px;padding:0 4px 0 12px;border:0;background:none;font:600 17px/1.2 "Cormorant Garamond","Noto Serif TC",serif;color:var(--ink);display:inline-flex;align-items:center;gap:6px;border-bottom:1px solid color-mix(in srgb,var(--rose) 55%,transparent);border-radius:0}
+.tok::after{content:"";width:7px;height:7px;border-right:1.5px solid var(--rose);border-bottom:1.5px solid var(--rose);transform:rotate(45deg) translate(-2px,-2px);margin-left:4px}
+.hs{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin:0 -16px;padding:2px 16px 4px;scroll-snap-type:x proximity;-webkit-mask-image:linear-gradient(90deg,transparent,#000 14px,#000 calc(100% - 22px),transparent);mask-image:linear-gradient(90deg,transparent,#000 14px,#000 calc(100% - 22px),transparent)}.hs::-webkit-scrollbar{display:none}
+.hs .chip{flex:none;scroll-snap-align:start;min-height:40px}
+.sws{display:flex;justify-content:space-between;gap:6px}
+.sw{width:40px;height:40px;border-radius:50%;border:0;padding:0;background:none;display:grid;place-items:center;position:relative}
+.sw i{width:28px;height:28px;border-radius:50%;box-shadow:inset 0 0 0 1px rgb(0 0 0/.12),0 2px 6px rgb(0 0 0/.15);transition:transform .2s}
+.sw[aria-pressed=true]::before{content:"";position:absolute;inset:2px;border-radius:50%;border:1.5px solid var(--rose)}.sw[aria-pressed=true] i{transform:scale(.86)}
+.swName{font:600 15px "Cormorant Garamond","Noto Serif TC",serif;color:var(--ink)}
+.occList{display:grid;gap:6px;margin-top:12px}.occList .chip{justify-content:flex-start;min-height:48px;font-size:16px;border-radius:16px}
 </style>
 <section id="v-today">
   <div class="hero" id="hero">
@@ -110,14 +122,18 @@ button{cursor:pointer}
     </div>
   </div>
 
-  <div id="result"><div class="card lg"><p class="why muted thinking" style="margin:0" data-t="picking"></p></div></div>
-
-  <div class="card lg">
-    <p class="lbl" style="font-size:15px;color:var(--ink);font-weight:500" data-t="adjust"></p>
-    <p class="lbl" data-t="occL"></p><div class="chips" id="occ"></div>
-    <p class="lbl" style="margin-top:16px" data-t="styL"></p><div class="chips" id="sty"></div>
-    <p class="lbl" style="margin-top:16px" data-t="colL"></p><div class="chips" id="col"></div>
+  <div class="card lg res" id="resCard">
+    <div class="ctx">
+      <div class="ctxRow"><span class="ctxL" data-t="occL"></span><button type="button" class="tok" id="occTok"></button></div>
+      <div class="ctxRow"><span class="ctxL" data-t="styL"></span></div>
+      <div class="hs" id="sty"></div>
+      <div class="ctxRow"><span class="ctxL" data-t="colL"></span><span class="swName" id="colName"></span></div>
+      <div class="sws" id="col"></div>
+    </div>
+    <hr class="div">
+    <div id="result"><p class="why muted thinking" style="margin:0" data-t="picking"></p></div>
   </div>
+
   <div class="footRow"><button type="button" class="btn" id="footAdd" data-t="addScent"></button><button type="button" class="btn ghost lg" id="footShelf"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 3h6v3H9z"/><path d="M10 6v2.2M14 6v2.2"/><rect x="5" y="8.2" width="14" height="12.8" rx="3"/><path d="M8.5 13h7"/></svg> <span id="footN">My Scents</span> ›</button></div>
 
 
@@ -192,6 +208,12 @@ button{cursor:pointer}
     <input id="citySearch" type="search" data-tp="cityPh" data-ta="cityPh" autocomplete="off" style="width:100%;min-height:44px;border:1px solid var(--rim);border-radius:14px;padding:0 12px;background:var(--chipg);font-size:16px">
     <div id="cityResults"></div>
     <p class="lbl" id="recentLbl" style="margin-top:16px" data-t="recent"></p><div class="chips" id="recent"></div>
+  </div>
+</div>
+<div class="sheet" id="occSheet" hidden>
+  <div class="panel lg">
+    <div style="display:flex;justify-content:space-between;align-items:center"><h2 style="font-size:24px" data-t="occL"></h2><button type="button" class="xbtn" id="occClose" data-ta="close"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+    <div class="occList" id="occ"></div>
   </div>
 </div>
 <div class="sheet" id="sheet" hidden>
@@ -422,7 +444,7 @@ function score(p){const f=FAM[p.fam]??FAM[7];const T=st.temp;const why=[];let s=
 
 /* ---------- today ---------- */
 let pfReady=false,wxSettled=false,aiT;
-function rec(){if(!perfumes.length){lastRank=[];$('#result').innerHTML=`<div class="card lg"><p class="why" style="margin:0 0 12px">${esc(L('emptyToday'))}</p><button class="btn" id="goShelf">${esc(L('goShelf'))}</button></div>`;$('#goShelf').onclick=()=>switchTab('shelf');return}
+function rec(){if(!perfumes.length){lastRank=[];$('#result').innerHTML=`<p class="why" style="margin:0 0 12px">${esc(L('emptyToday'))}</p><button class="btn" id="goShelf">${esc(L('goShelf'))}</button>`;$('#goShelf').onclick=()=>switchTab('shelf');return}
  lastRank=perfumes.map(score).sort((a,b)=>b.s-a.s);aiHistory=[];lastAI=null;aiSeq++;renderResult(null,(sampleFn||apiKey())?'thinking':'off');
  clearTimeout(aiT);aiT=setTimeout(()=>askAI(),900)}
 function maybeAuto(){if(pfReady&&wxSettled&&!lastRank.length)rec()}
@@ -432,8 +454,8 @@ function renderResult(ai,state){const top=lastRank.slice(0,5);if(!top.length){$(
  const pickId=ai?.pick&&perfumes.some(p=>p.id===ai.pick)?ai.pick:top[0].p.id;const pick=perfumes.find(p=>p.id===pickId);const pf=FAM[pick.fam]??FAM[7],pfn=fam(pf.i);
  const ranks={};top.forEach((r,i)=>{ranks[r.p.fam]??=i+1});
  const ctx=`${st.city?st.city+' ':''}${st.temp}°C ${lab('sky',SKY,st.sky)} · ${lab('occ',OCC,st.occ)} · ${lab('sty',STY,st.sty)} · ${lab('col',COL,st.col)}`;
- $('#result').innerHTML=`<div class="card lg res ${ai?'ai':''}">
-  <p class="lbl">${esc(ai?L('aiPick'):L('todayPick'))} · ${esc(ctx)}</p>
+ $('#resCard').classList.toggle('ai',!!ai);$('#result').innerHTML=`
+  <p class="lbl">${esc(ai?L('aiPick'):L('todayPick'))}</p>
   <div class="brand"><i class="dot" style="background:${pf.c}"></i>${esc(pick.brand)} · ${esc(pfn)} · ${esc(pick.conc||'')}</div>
   <h2><button type="button" data-edit="${esc(pick.id)}" aria-label="${esc(L('edit'))} ${esc(pick.name)}">${esc(pick.name)}<svg class="pen" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg></button></h2>
   ${ai?`<p class="why">${esc(ai.reason)}</p>`:`<p class="why">${esc((joinWhy(top[0].why)||L('balanced')))}</p>`}
@@ -446,7 +468,7 @@ function renderResult(ai,state){const top=lastRank.slice(0,5);if(!top.length){$(
   ${ai?`<div style="margin-top:12px"><button class="chip" id="again">${esc(L('again'))}</button></div>`:''}
   <hr class="div">
   <p class="lbl">${esc(L('wheelToday'))}</p><div class="wheel" id="wheelToday"></div>
-  <div style="margin-top:8px">${top.map((r,i)=>`<div class="rank"><b>${i+1}</b><div><button type="button" class="nm" data-edit="${esc(r.p.id)}" style="font-weight:500" aria-label="${esc(L('edit'))} ${esc(r.p.name)}">${esc(r.p.name)}<svg class="pen" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg></button><div class="muted" style="font-size:13px"><i class="dot" style="background:${(FAM[r.p.fam]??FAM[7]).c}"></i>${esc(r.p.brand)} · ${esc(joinWhy(r.why.slice(0,2))||fam(r.p.fam))}</div></div><div class="bar" aria-label="${esc(L('scoreL'))}"><span style="width:${pct(r.s)}%"></span></div></div>`).join('')}</div></div>`;
+  <div style="margin-top:8px">${top.map((r,i)=>`<div class="rank"><b>${i+1}</b><div><button type="button" class="nm" data-edit="${esc(r.p.id)}" style="font-weight:500" aria-label="${esc(L('edit'))} ${esc(r.p.name)}">${esc(r.p.name)}<svg class="pen" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg></button><div class="muted" style="font-size:13px"><i class="dot" style="background:${(FAM[r.p.fam]??FAM[7]).c}"></i>${esc(r.p.brand)} · ${esc(joinWhy(r.why.slice(0,2))||fam(r.p.fam))}</div></div><div class="bar" aria-label="${esc(L('scoreL'))}"><span style="width:${pct(r.s)}%"></span></div></div>`).join('')}</div>`;
  wheel($('#wheelToday'),{lit:new Set(top.map(r=>r.p.fam)),ranks,center:[pfn,L('topPickC')]});
  if($('#again'))$('#again').onclick=()=>{aiHistory.push({role:'user',content:'I’d rather not wear this one. Pick a different candidate with a different reason.'});askAI(true)};
  if($('#aiQ'))$('#aiQ').onclick=e=>{const b=e.target.closest('.chip');if(!b)return;aiHistory.push({role:'user',content:`My answer to “${ai.question}”: ${ai.options[+b.dataset.i]}. Recommend again based on this and do not ask another question.`});askAI(true)};
@@ -522,7 +544,7 @@ function switchTab(t,fromHash,anim){if(t===curTab)return;tabY[curTab]=scrollY;cu
 $('main').addEventListener('animationend',()=>$('main').classList.remove('slide-u','slide-l','slide-r'));
 /* swipe: a shortcut alongside the visible buttons */
 {let x0=0,y0=0,lock=null,dx=0;const m=$('main');
- const blocked=e=>!$('#sheet').hidden||!$('#citySheet').hidden||e.target.closest('input,textarea,select');
+ const blocked=e=>!$('#sheet').hidden||!$('#citySheet').hidden||!$('#occSheet').hidden||e.target.closest('.hs')||e.target.closest('input,textarea,select');
  addEventListener('touchstart',e=>{if(e.touches.length!==1||blocked(e)||e.touches[0].clientX<24){lock='no';return}x0=e.touches[0].clientX;y0=e.touches[0].clientY;lock=null;dx=0},{passive:true});
  addEventListener('touchmove',e=>{if(lock==='no'||lock==='v')return;const t=e.touches[0];dx=t.clientX-x0;const dy=t.clientY-y0;
   if(!lock){if(Math.abs(dx)<10&&Math.abs(dy)<10)return;lock=Math.abs(dx)>Math.abs(dy)*1.3?'h':'v';if(lock==='v')return}
@@ -544,7 +566,13 @@ $('header.top').hidden=true;document.body.classList.add('today');
 function renderSub(){$('#sub').textContent=L('subShelf')(perfumes.length)}
 function renderAll(){renderShelf();renderSub();$('#footN').textContent=`My Scents (${perfumes.length})`;const had=lastRank.length;pfReady=true;maybeAuto();if(had){const keep=lastAI;lastRank=perfumes.map(score).sort((a,b)=>b.s-a.s);if($('#result').innerHTML&&!busy)renderResult(keep)}}
 
-function drawChips(){chips($('#occ'),OCC,'occ');chips($('#sty'),STY,'sty');chips($('#col'),COL,'col',true)}
+function drawChips(){chips($('#occ'),OCC,'occ');chips($('#sty'),STY,'sty');drawSw();$('#occTok').textContent=lab('occ',OCC,st.occ);
+ const sel=$('#sty .chip[aria-pressed=true]');if(sel)$('#sty').scrollLeft=Math.max(0,sel.offsetLeft-40)}
+function drawSw(){$('#col').innerHTML=COL.map((c,ix)=>`<button type="button" class="sw" data-v="${c[0]}" aria-pressed="${st.col===c[0]}" aria-label="${esc(L('col')[ix])}"><i style="background:${c[2]}"></i></button>`).join('');$('#colName').textContent=lab('col',COL,st.col)}
+$('#col').onclick=e=>{const b=e.target.closest('.sw');if(!b||st.col===b.dataset.v)return;st.col=b.dataset.v;saveCtx();drawSw();if(pfReady)rec()};
+$('#occTok').onclick=()=>{$('#occSheet').hidden=false};
+const closeOcc=()=>{$('#occSheet').hidden=true};$('#occClose').onclick=closeOcc;$('#occSheet').addEventListener('click',e=>{if(e.target.id==='occSheet')closeOcc()});
+$('#occ').addEventListener('click',e=>{if(e.target.closest('.chip'))setTimeout(()=>{$('#occTok').textContent=lab('occ',OCC,st.occ);closeOcc()},180)});
 function applyLang(){document.documentElement.lang=LANG==='zh'?'zh-Hant':LANG;
  document.querySelectorAll('[data-t]').forEach(e=>e.textContent=L(e.dataset.t));
  document.querySelectorAll('[data-tp]').forEach(e=>e.placeholder=L(e.dataset.tp));
