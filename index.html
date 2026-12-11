@@ -181,12 +181,13 @@ button{cursor:pointer}
 .row2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
 .dots{display:flex;gap:6px}.dots button{width:44px;height:44px;border-radius:14px;border:1px solid var(--rim);background:var(--chipg)}
 .dots button[aria-pressed=true]{background:var(--rose);color:#fff;border-color:var(--rose)}
+.xbtn{width:44px;height:44px;border-radius:22px;border:1px solid var(--rim);background:var(--chipg);display:grid;place-items:center;color:var(--ink);padding:0;flex:none}
 .toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;font-size:14px;z-index:30}
 </style>
 
 <div class="sheet" id="citySheet" hidden>
   <div class="panel lg">
-    <div style="display:flex;justify-content:space-between;align-items:center"><h2 style="font-size:24px" data-t="cityT"></h2><button type="button" class="btn ghost" id="cityClose" data-t="close"></button></div>
+    <div style="display:flex;justify-content:space-between;align-items:center"><h2 style="font-size:24px" data-t="cityT"></h2><button type="button" class="xbtn" id="cityClose" data-ta="close"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
     <button type="button" class="chip" id="useHere" style="width:100%;justify-content:flex-start;margin:14px 0 10px" data-t="useHere"></button>
     <input id="citySearch" type="search" data-tp="cityPh" data-ta="cityPh" autocomplete="off" style="width:100%;min-height:44px;border:1px solid var(--rim);border-radius:14px;padding:0 12px;background:var(--chipg);font-size:16px">
     <div id="cityResults"></div>
